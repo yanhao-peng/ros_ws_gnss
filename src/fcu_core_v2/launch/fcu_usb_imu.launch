@@ -1,0 +1,29 @@
+<launch>
+    <!-- USB today; override serial_port and baud for the Raspberry Pi UART. -->
+    <arg name="serial_port" default="/dev/ttyACM0" />
+    <arg name="baud" default="460800" />
+    <arg name="imu_rate_hz" default="50.0" />
+    <!-- Mcontroller-v7 uses mm/s^2; standard MAVLink mG uses 0.00980665. -->
+    <arg name="scaled_imu_accel_scale" default="0.001" />
+    <arg name="log_all_mavlink_msgids" default="false" />
+    <!-- This Mcontroller sends roll/pitch/yaw in message 101 at about 10 Hz. -->
+    <arg name="use_vision_attitude" default="true" />
+    <node pkg="fcu_core" type="fcu_bridge_001" name="fcu_bridge_001" output="screen">
+        <remap from="~imu_global_001" to="/imu_global_001" />
+        <remap from="~odom_global_001" to="/odom_global_001" />
+        <remap from="~gnss_global_001" to="/gnss_global_001" />
+        <remap from="~battery_state" to="/battery_state" />
+        <param name="channel" value="0" />
+        <param name="USB_PORT" value="$(arg serial_port)" type="str" />
+        <param name="BANDRATE" value="$(arg baud)" />
+        <param name="telemetry_only" value="true" />
+        <param name="offboard" value="false" />
+        <param name="use_uwb" value="false" />
+        <param name="set_goal" value="false" />
+        <param name="imu_rate_hz" value="$(arg imu_rate_hz)" type="double" />
+        <param name="scaled_imu_accel_scale" value="$(arg scaled_imu_accel_scale)" type="double" />
+        <param name="imu_frame_id" value="imu_link" type="str" />
+        <param name="use_vision_attitude" value="$(arg use_vision_attitude)" type="bool" />
+        <param name="log_all_mavlink_msgids" value="$(arg log_all_mavlink_msgids)" />
+    </node>
+</launch>

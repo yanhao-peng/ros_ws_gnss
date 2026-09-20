@@ -1,0 +1,45 @@
+{
+  "build_and_tests": {
+    "tests": 10,
+    "errors": 0,
+    "failures": 0
+  },
+  "realtime_static_1x": {
+    "source_bag": "/tmp/fcu_outdoor_square_20260919.bag",
+    "source_duration_s": 70.0,
+    "fused_output_duration_s": 39.99142503738403,
+    "recorded_output_messages": 7999,
+    "output_rate_hz": 199.99287328529704,
+    "rejected_positions": 0,
+    "resets": 0,
+    "nonpositive_timestamp_steps": 0,
+    "output_gaps_over_0_1_s": 0,
+    "all_states_finite": true,
+    "all_reported_covariance_diagonals_positive": true
+  },
+  "realtime_dynamic_1x": {
+    "source_bag": "/tmp/fcu_outdoor_dynamic_subset.bag",
+    "segments_s": [[0.0, 31.0], [138.0, 180.0]],
+    "recorded_output_messages": 8583,
+    "post_gap_output_rate_hz": 200.00006035593194,
+    "rejected_positions": 0,
+    "expected_gap_resets": 1,
+    "unexpected_resets": 0,
+    "recovery_latency_sensor_time_s": 0.083566,
+    "nonpositive_timestamp_steps": 0,
+    "all_states_finite": true,
+    "all_reported_covariance_diagonals_positive": true,
+    "online_vs_offline_horizontal_rmse_m": 0.019070305807067662,
+    "online_vs_offline_horizontal_max_m": 0.050983168867960754,
+    "first_leg_cross_track_rms_m": {
+      "raw": 0.1129412182869493,
+      "offline_ekf": 0.11330077074232615,
+      "realtime_ekf": 0.11504793416777088
+    }
+  },
+  "stress_replay_10x": {
+    "recorded_output_messages": 52269,
+    "result": "not_an_acceptance_run",
+    "observation": "subscriber scheduling at 10x caused position messages to exceed the 0.25 s lag gate; use 1x results for the live acceptance decision"
+  }
+}

@@ -1,0 +1,52 @@
+# Catkin build products
+/build/
+/devel/
+/install/
+/logs/
+/log/
+/.catkin_tools/
+
+# ROS recordings and local test data
+*.bag
+*.bag.active
+*.bag.orig
+/test_data/
+
+# Python caches and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+nosetests.xml
+
+# Editor, backup, log, and temporary files
+*~
+*.swp
+*.swo
+*.tmp
+*.temp
+*.log
+*.bak
+*.bak_*
+.DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.ovpn
+local_config/
+config/local*.yaml
+config/local*.yml

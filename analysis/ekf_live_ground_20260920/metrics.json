@@ -1,0 +1,153 @@
+{
+  "bag": "/tmp/fcu_ekf_live_route_20260920.bag",
+  "duration_s": 76.99965572357178,
+  "counts": {
+    "position": 771,
+    "ekf": 15423
+  },
+  "rates_hz": {
+    "position": 10.000044711424355,
+    "ekf": 199.99926006722978
+  },
+  "timestamp_nonpositive": {
+    "position": 0,
+    "ekf": 0
+  },
+  "status": {
+    "mode": "running",
+    "recording_delta_accepted_positions": 763,
+    "recording_delta_rejected_positions": 7,
+    "recording_delta_resets": 0,
+    "body_acceleration_bias_mps2": [
+      0.30816557778757775,
+      -0.020634211391946208,
+      0.038327634040250184
+    ]
+  },
+  "movement_window_s": [
+    11.4,
+    57.5
+  ],
+  "rejected_measurements": [
+    {
+      "time_s": 12.400019645690918,
+      "speed_mps": 9.523994347356588,
+      "horizontal_speed_mps": 0.42292975721284176,
+      "vertical_speed_mps": 9.514599242687215
+    },
+    {
+      "time_s": 17.19941210746765,
+      "speed_mps": 6.8192914871119035,
+      "horizontal_speed_mps": 1.2645141561592044,
+      "vertical_speed_mps": 6.701025319685776
+    },
+    {
+      "time_s": 17.399864673614502,
+      "speed_mps": 6.624631542852191,
+      "horizontal_speed_mps": 0.9446775977842252,
+      "vertical_speed_mps": 6.556929717085339
+    },
+    {
+      "time_s": 20.5996515750885,
+      "speed_mps": 6.789179605631263,
+      "horizontal_speed_mps": 0.3822349579170967,
+      "vertical_speed_mps": 6.778411034635299
+    },
+    {
+      "time_s": 21.199753284454346,
+      "speed_mps": 7.685147429965835,
+      "horizontal_speed_mps": 0.46773495394793224,
+      "vertical_speed_mps": 7.670900535997441
+    },
+    {
+      "time_s": 22.499659776687622,
+      "speed_mps": 5.949664521393999,
+      "horizontal_speed_mps": 0.48862556044815175,
+      "vertical_speed_mps": 5.929566002568082
+    },
+    {
+      "time_s": 28.69982409477234,
+      "speed_mps": 6.126589409102251,
+      "horizontal_speed_mps": 0.19213241917945267,
+      "vertical_speed_mps": 6.123575991299864
+    }
+  ],
+  "comparison": {
+    "raw": {
+      "cross_track_rms_m": 0.3160729153286706,
+      "horizontal_path_length_m": 21.615824114759178,
+      "horizontal_high_frequency_rms_m": 0.09523135903124665,
+      "endpoint_horizontal_displacement_m": 10.996950997993741,
+      "endpoint_delta_m": [
+        10.96432891007965,
+        -0.8464176297000809,
+        0.0021384749742115183
+      ],
+      "final_static": {
+        "horizontal_rms_m": 0.06189407224313503,
+        "vertical_std_m": 0.0028390258102042694,
+        "horizontal_path_length_m": 0.2412045708284422
+      }
+    },
+    "outlier_hold": {
+      "cross_track_rms_m": 0.31606431915080807,
+      "horizontal_path_length_m": 21.61496089560373,
+      "horizontal_high_frequency_rms_m": 0.09559122397401279,
+      "endpoint_horizontal_displacement_m": 10.996950997993741,
+      "endpoint_delta_m": [
+        10.96432891007965,
+        -0.8464176297000809,
+        0.0021384749742115183
+      ],
+      "final_static": {
+        "horizontal_rms_m": 0.06189407224313503,
+        "vertical_std_m": 0.0028390258102042694,
+        "horizontal_path_length_m": 0.2412045708284422
+      }
+    },
+    "moving_average": {
+      "cross_track_rms_m": 0.31511396404259034,
+      "horizontal_path_length_m": 20.924727944656603,
+      "horizontal_high_frequency_rms_m": 0.08828578346079453,
+      "endpoint_horizontal_displacement_m": 11.002951620053638,
+      "endpoint_delta_m": [
+        10.97045653453553,
+        -0.8450016432573907,
+        0.0021595071976169243
+      ],
+      "final_static": {
+        "horizontal_rms_m": 0.062065036701960515,
+        "vertical_std_m": 0.0013712589000164424,
+        "horizontal_path_length_m": 0.2231344087635559
+      }
+    },
+    "realtime_ekf": {
+      "cross_track_rms_m": 0.3288335533677497,
+      "horizontal_path_length_m": 23.044295334570876,
+      "horizontal_high_frequency_rms_m": 0.09150491757935127,
+      "endpoint_horizontal_displacement_m": 10.993735672353969,
+      "endpoint_delta_m": [
+        10.961020984543245,
+        -0.8474921887491444,
+        0.0020576630370955987
+      ],
+      "final_static": {
+        "horizontal_rms_m": 0.062339034654266684,
+        "vertical_std_m": 0.010567941683059438,
+        "horizontal_path_length_m": 0.22707733689067736
+      }
+    }
+  },
+  "ekf_velocity": {
+    "max_abs_xyz_mps": [
+      1.4025190917858523,
+      0.6382455576295021,
+      0.8579880708884168
+    ],
+    "final_horizontal_rms_mps": 0.026475748774630447
+  },
+  "battery_voltage_v": {
+    "min": 8.067000389099121,
+    "max": 8.086000442504883
+  }
+}

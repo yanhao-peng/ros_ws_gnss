@@ -1,0 +1,12 @@
+# Parameters validated with the 2026-09-19 static and square-route bags.
+calibration_seconds: 30.0
+minimum_calibration_samples: 100
+max_speed: 5.0
+position_sigma: 0.03
+vertical_position_sigma: 0.04
+acceleration_noise: 0.30
+bias_random_walk: 0.002
+max_imu_gap: 0.10
+max_position_gap: 3.0
+max_position_lag: 0.25
+frame_id: map
