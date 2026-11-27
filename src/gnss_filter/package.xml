@@ -3,7 +3,7 @@
   <name>gnss_filter</name>
   <version>0.0.1</version>
   <description>
-    GNSS odometry outlier rejection and visualization smoothing for ROS Noetic.
+    GNSS position filtering and nonlinear inertial error-state EKF for ROS Noetic.
   </description>
 
   <maintainer email="mark@todo.todo">mark</maintainer>
@@ -12,10 +12,12 @@
   <buildtool_depend>catkin</buildtool_depend>
 
   <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
   <depend>rosbag</depend>
   <depend>rospy</depend>
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
 
   <exec_depend>python3-matplotlib</exec_depend>
   <exec_depend>python3-numpy</exec_depend>

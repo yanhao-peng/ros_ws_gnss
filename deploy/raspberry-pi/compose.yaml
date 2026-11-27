@@ -1,0 +1,51 @@
+services:
+  fcu:
+    image: ros-ws-gnss:pi-arm64
+    build:
+      context: ../..
+      dockerfile: deploy/raspberry-pi/Dockerfile
+      args:
+        ROS_UID: "${ROS_UID:-1000}"
+        ROS_GID: "${ROS_GID:-1000}"
+    init: true
+    network_mode: host
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      ROS_IP: 127.0.0.1
+      ROS_MASTER_URI: http://127.0.0.1:11311
+      ROS_HOME: /tmp/rosuser_ros
+    devices:
+      - /dev/ttyAMA0:/dev/serial0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m
+    command:
+      - roslaunch
+      - fcu_core
+      - fcu_pi_uart_ekf_ground.launch
+      - serial_port:=/dev/serial0
+      - baud:=460800
+      - imu_rate_hz:=200.0
+    stop_grace_period: 10s
+    healthcheck:
+      test:
+        - CMD
+        - /ros_entrypoint.sh
+        - rosnode
+        - ping
+        - -c
+        - "1"
+        - /fcu_bridge_001
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s

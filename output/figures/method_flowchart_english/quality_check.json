@@ -1,0 +1,48 @@
+{
+  "svg_audit": {
+    "svg": "C:\\Users\\34712\\Desktop\\ros_ws_gnss\\output\\figures\\method_flowchart_english\\IMU_GNSS_ESKF_Method_EN.svg",
+    "verdict": "PASS",
+    "auditable": true,
+    "width_mm": 183.0,
+    "text_count": 174,
+    "minimum_found_pt": 5.000000004629631,
+    "maximum_found_pt": 7.000000006481484,
+    "thresholds": {
+      "min_pt": 5.0,
+      "max_pt": 7.0,
+      "max_width_mm": 183.0
+    },
+    "findings": []
+  },
+  "pdf_text_audit": {
+    "pdf": "C:\\Users\\34712\\Desktop\\ros_ws_gnss\\output\\figures\\method_flowchart_english\\IMU_GNSS_ESKF_Method_EN.pdf",
+    "auditable": true,
+    "minimum_required_pt": 5.0,
+    "minimum_found_pt": 5.0,
+    "text_run_count": 124,
+    "below_minimum_count": 0,
+    "below_minimum": [],
+    "warnings": []
+  },
+  "collision_audit": {
+    "status": "PASS",
+    "errors": 0,
+    "warnings": 0,
+    "text_boxes": 40,
+    "stroke_paths": 62
+  },
+  "visual_review": "Final PDF and SVG renders inspected separately; English text, subscripts, estimate hats, named ports and arrow routing checked",
+  "source_preflight": "SVG-first schematic; Matplotlib rcParams checks do not apply",
+  "alignment": "The three process regions share their final SVG top and bottom boundaries. Their widths intentionally differ to give the estimator more space. No comparable quantitative panels are present.",
+  "raster_dimensions_px": [
+    4323,
+    2984
+  ],
+  "raster_dpi": [
+    599.9988,
+    599.9988
+  ],
+  "pdf_sha256": "ee67515572e23a161917132270380e3ad271755a863498ce83d68223ad8c3b52",
+  "reference_adaptation": "Styling only; no reference images, marks or algorithms reused",
+  "caption_word_count": 216
+}

@@ -1,0 +1,32 @@
+<launch>
+  <!-- Raspberry Pi 5 GPIO UART -> Mcontroller-v7. Safe telemetry-only default. -->
+  <arg name="serial_port" default="/dev/serial0" />
+  <arg name="baud" default="460800" />
+  <arg name="imu_rate_hz" default="200.0" />
+  <arg name="scaled_imu_accel_scale" default="0.001" />
+  <arg name="mavlink_system_id" default="253" />
+  <arg name="fcu_target_system_id" default="1" />
+  <arg name="fcu_target_component_id" default="1" />
+  <arg name="log_all_mavlink_msgids" default="false" />
+  <arg name="telemetry_only" default="true" />
+  <arg name="flight_commands_only" default="false" />
+  <arg name="square_control_enabled" default="false" />
+
+  <include file="$(find fcu_core)/launch/fcu_usb_imu.launch">
+    <arg name="serial_port" value="$(arg serial_port)" />
+    <arg name="baud" value="$(arg baud)" />
+    <arg name="imu_rate_hz" value="$(arg imu_rate_hz)" />
+    <arg name="scaled_imu_accel_scale" value="$(arg scaled_imu_accel_scale)" />
+    <arg name="heartbeat_as_onboard_controller" value="true" />
+    <arg name="mavlink_system_id" value="$(arg mavlink_system_id)" />
+    <arg name="fcu_target_system_id" value="$(arg fcu_target_system_id)" />
+    <arg name="fcu_target_component_id" value="$(arg fcu_target_component_id)" />
+    <arg name="heartbeat_armed_state_reliable" value="false" />
+    <arg name="vendor_legacy_command_ack" value="true" />
+    <arg name="use_vision_attitude" value="true" />
+    <arg name="log_all_mavlink_msgids" value="$(arg log_all_mavlink_msgids)" />
+    <arg name="telemetry_only" value="$(arg telemetry_only)" />
+    <arg name="flight_commands_only" value="$(arg flight_commands_only)" />
+    <arg name="square_control_enabled" value="$(arg square_control_enabled)" />
+  </include>
+</launch>

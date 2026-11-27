@@ -1,0 +1,260 @@
+--- a/app/api/v1/control.py
++++ b/app/api/v1/control.py
+@@ -35,13 +35,13 @@
+ 
+ @router.get("/preflight-check", response_model=PreflightCheckResult)
+ async def get_preflight_check(
+-    altitude: float = Query(5.0, description="目标起飞高度 (m)"),
++    altitude: float = Query(settings.DEFAULT_TAKEOFF_ALT, description="目标起飞高度 (m)"),
+     operator_confirmed_ground: bool = Query(False, description="操作员已物理观察确认电机停转就绪")
+ ):
+     """起飞前安全综合评估"""
+     return safety_watchdog.run_preflight_check(
+         target_altitude=altitude,
+-        operator_confirmed_ground=operator_confirmed_ground
++        operator_confirmed_ground=(operator_confirmed_ground or settings.ONE_CLICK_TAKEOFF)
+     )
+ 
+ @router.post("/takeoff", response_model=CommandResponse)
+@@ -53,7 +53,8 @@
+ 
+     start_t = time.time()
+     target_alt = float(req.params.get("altitude", settings.DEFAULT_TAKEOFF_ALT))
+-    operator_confirmed = bool(req.params.get("operator_confirmed_ground", False))
++    operator_confirmed = bool(req.params.get("operator_confirmed_ground", False)
++                              or getattr(settings, "ONE_CLICK_TAKEOFF", False))
+ 
+     # 1. 执行起飞预检 (包含操作员地面物理确认)
+     check_res = safety_watchdog.run_preflight_check(
+@@ -71,15 +72,15 @@
+         _record_response(resp)
+         return resp
+ 
+-    # 2. 遵循审查报告 H2 安全规范：禁止在起飞流程中静默自动代发解锁！
+-    # 必须由操作员此前在控制台显式点击【解锁 ARM】下达指令，开启底层的 30 秒安全互锁窗口。
++    # The configured ESKF service handles the operator-authorized one-click
++    # arm/interlock/takeoff sequence. Legacy service behavior remains available.
+     fcu = get_fcu()
+     snap = fcu.get_telemetry_snapshot()
+     is_ros = (snap.get("data_source") == "ros")
+ 
+     # 3. 下发起飞指令并等待飞控 ACK 反馈 (若未在 30 秒内显式解锁，飞控底层将明确拦截拒绝)
+     ok, msg, code = fcu.takeoff(altitude=target_alt)
+-    if ok and is_ros:
++    if ok and is_ros and settings.ROS_CONTROL_PREFIX != "/eskf_control":
+         # T2 修复：如实声明无参服务高度参数不随指令送达
+         msg = f"{msg}（注意：目标高度参数已校验但不随指令送达（当前飞控服务为无参调用），实际起飞高度由飞控固件默认值决定，请物理观察）"
+ 
+--- a/app/core/config.py
++++ b/app/core/config.py
+@@ -26,6 +26,11 @@
+     ROS_TOPIC_ODOM: str = os.getenv("ROS_TOPIC_ODOM", "/odom_global_001")
+     ROS_TOPIC_GNSS: str = os.getenv("ROS_TOPIC_GNSS", "/gnss_global_001")
+     ROS_TOPIC_BATTERY: str = os.getenv("ROS_TOPIC_BATTERY", "/battery_state")
++    ROS_CONTROL_PREFIX: str = "/fcu_bridge_001"
++    ROS_ODOM_TWIST_BODY: bool = False
++    ONE_CLICK_TAKEOFF: bool = False
++    ROS_VOLTAGE_POLICY: bool = False
++    LANDING_VOLTAGE: float = 5.1
+     
+     # 安全与控制阈值
+     DEFAULT_TAKEOFF_ALT: float = 5.0      # 默认起飞高度 (m)
+--- a/app/fcu/ros_controller.py
++++ b/app/fcu/ros_controller.py
+@@ -210,7 +210,9 @@
+     # --- 遥测订阅回调 ---
+ 
+     def _on_imu(self, msg: 'Imu'):
+-        """解析 IMU 四元数计算欧拉角 (Roll, Pitch, Yaw) 与角速度"""
++        """解析 IMU；融合配置下由里程计提供姿态及已修正角速度。"""
++        if getattr(settings, "ROS_ODOM_TWIST_BODY", False):
++            return  # Fused odometry supplies estimated attitude and corrected rates.
+         with self._lock:
+             self.last_heartbeat_time = time.monotonic()
+ 
+@@ -256,6 +258,22 @@
+             self.vx = msg.twist.twist.linear.x
+             self.vy = msg.twist.twist.linear.y
+             self.vz = msg.twist.twist.linear.z
++            if getattr(settings, "ROS_ODOM_TWIST_BODY", False):
++                q = msg.pose.pose.orientation
++                norm = math.sqrt(q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w)
++                if not math.isfinite(norm) or norm < 1.e-9:
++                    return
++                x, y, z, w = q.x/norm, q.y/norm, q.z/norm, q.w/norm
++                vx, vy, vz = self.vx, self.vy, self.vz
++                self.vx = (1-2*(y*y+z*z))*vx + 2*(x*y-z*w)*vy + 2*(x*z+y*w)*vz
++                self.vy = 2*(x*y+z*w)*vx + (1-2*(x*x+z*z))*vy + 2*(y*z-x*w)*vz
++                self.vz = 2*(x*z-y*w)*vx + 2*(y*z+x*w)*vy + (1-2*(x*x+y*y))*vz
++                self.roll = math.degrees(math.atan2(2*(w*x+y*z), 1-2*(x*x+y*y)))
++                self.pitch = math.degrees(math.asin(max(-1., min(1., 2*(w*y-z*x)))))
++                self.yaw = math.degrees(math.atan2(2*(w*z+x*y), 1-2*(y*y+z*z))) % 360.
++                self.roll_speed = math.degrees(msg.twist.twist.angular.x)
++                self.pitch_speed = math.degrees(msg.twist.twist.angular.y)
++                self.yaw_speed = math.degrees(msg.twist.twist.angular.z)
+             self.ground_speed = math.hypot(self.vx, self.vy)
+ 
+             # M3 / T6 修复：地面基准校准完全解耦 armed 状态
+@@ -308,7 +326,9 @@
+                 self.alt_msl = msg.altitude
+ 
+                 # 首个有效 GPS 3D 点作为 Home 初始点
+-                if self.home_lat is None and self.fix_type >= 3:
++                navigation_fix_ready = (settings.ROS_CONTROL_PREFIX == "/eskf_control"
++                                        and vendor_fix >= 2 and vendor_sats >= 10)
++                if self.home_lat is None and (self.fix_type >= 3 or navigation_fix_ready):
+                     self.home_lat = self.lat
+                     self.home_lon = self.lon
+                     self.home_alt = self.alt_msl
+@@ -365,9 +385,18 @@
+         except Exception as e:
+             return False, f"调用服务 {matched_srv} 失败: {str(e)}", 4
+ 
++    def _control_services(self, name: str) -> List[str]:
++        prefix = getattr(settings, "ROS_CONTROL_PREFIX", "/fcu_bridge_001").rstrip("/")
++        candidates = [prefix+"/"+name]
++        if prefix == "/fcu_bridge_001":
++            candidates.append("/"+name)
++        elif name in ("land", "disarm"):
++            candidates.extend(["/fcu_bridge_001/"+name, "/"+name])
++        return candidates
++
+     def arm(self, force: bool = False) -> Tuple[bool, str, int]:
+         """解锁电机：调用 /fcu_bridge_001/arm 服务下发 MAVLink 解锁"""
+-        ok, msg, code = self._call_trigger_service(["/fcu_bridge_001/arm", "/arm"], timeout=2.0)
++        ok, msg, code = self._call_trigger_service(self._control_services("arm"), timeout=2.0)
+         if ok:
+             with self._lock:
+                 self.last_arm_cmd_time = time.monotonic()
+@@ -380,7 +409,7 @@
+ 
+     def disarm(self, force: bool = False) -> Tuple[bool, str, int]:
+         """上锁电机：调用 /fcu_bridge_001/disarm 服务下发 MAVLink 上锁"""
+-        ok, msg, code = self._call_trigger_service(["/fcu_bridge_001/disarm", "/disarm"], timeout=2.0)
++        ok, msg, code = self._call_trigger_service(self._control_services("disarm"), timeout=2.0)
+         if ok:
+             with self._lock:
+                 self.last_arm_cmd_time = 0.0
+@@ -393,10 +422,12 @@
+         return False, f"飞控上锁失败: {msg}", code
+ 
+     def takeoff(self, altitude: float = 5.0) -> Tuple[bool, str, int]:
+-        """定高起飞：调用 /fcu_bridge_001/takeoff 服务 (依赖此前 30s 内已显式执行 arm 解锁)"""
+-        # H2 修复：严禁起飞前静默自动补发 arm，必须由操作员显式先点击解锁以满足 30 秒安全互锁
+-        ok, msg, code = self._call_trigger_service(["/fcu_bridge_001/takeoff", "/takeoff"], timeout=2.0)
++        """向配置的起飞服务转发请求；ESKF 服务负责一键起飞流程。"""
++        ok, msg, code = self._call_trigger_service(self._control_services("takeoff"), timeout=2.0)
+         if ok:
++            with self._lock:
++                self.arm_requested = True
++                self.last_arm_cmd_time = time.monotonic()
+             logger.info(f"🚀 [ROS] 飞控起飞指令已下发: {msg}")
+             return True, f"起飞指令已下发: {msg}", 0
+         logger.warning(f"❌ [ROS] 飞控起飞失败: {msg}")
+@@ -404,7 +435,7 @@
+ 
+     def land(self) -> Tuple[bool, str, int]:
+         """降落：调用 /fcu_bridge_001/land 服务"""
+-        ok, msg, code = self._call_trigger_service(["/fcu_bridge_001/land", "/land"], timeout=2.0)
++        ok, msg, code = self._call_trigger_service(self._control_services("land"), timeout=2.0)
+         if ok:
+             logger.info(f"🛬 [ROS] 飞控降落指令已成功下达: {msg}")
+             return True, f"降落指令已成功下达: {msg}", 0
+@@ -507,11 +538,15 @@
+                     "current": round(self.current, 1),
+                     "percentage": pct_int,
+                     "low_warn": (pct_int <= settings.LOW_BATTERY_WARN) or (self.voltage > 5.0 and self.voltage < 7.4),
+-                    "critical_rtl": (pct_int <= settings.LOW_BATTERY_RTL) or (self.voltage > 5.0 and self.voltage < 7.1)
++                    "critical_rtl": ((math.isfinite(self.voltage) and 0.0 < self.voltage <= settings.LANDING_VOLTAGE)
++                                     if getattr(settings, "ROS_VOLTAGE_POLICY", False) else
++                                     ((pct_int <= settings.LOW_BATTERY_RTL) or (self.voltage > 5.0 and self.voltage < 7.1)))
+                 },
+                 "gps": {
+                     "fix_type": self.fix_type,
+-                    "fix_desc": "3D 定位" if self.fix_type >= 3 else ("2D 定位" if self.fix_type == 2 else "未定位"),
++                    "fix_desc": ("厂商导航定位 (fix={})".format(self.fix_type)
++                                 if settings.ROS_CONTROL_PREFIX == "/eskf_control" and self.fix_type >= 2
++                                 else ("3D 定位" if self.fix_type >= 3 else ("2D 定位" if self.fix_type == 2 else "未定位"))),
+                     "satellites_visible": self.satellites,
+                     "hdop": round(self.hdop, 1)
+                 },
+--- a/app/main.py
++++ b/app/main.py
+@@ -103,6 +103,10 @@
+         "min_takeoff_battery": settings.MIN_TAKEOFF_BATTERY,
+         "low_battery_warn": settings.LOW_BATTERY_WARN,
+         "low_battery_rtl": settings.LOW_BATTERY_RTL,
++        "landing_voltage": settings.LANDING_VOLTAGE,
++        "one_click_takeoff": settings.ONE_CLICK_TAKEOFF,
++        "position_feedback_topic": settings.ROS_TOPIC_ODOM,
++        "control_service_prefix": settings.ROS_CONTROL_PREFIX,
+         "default_home": {
+             "lat": settings.DEFAULT_HOME_LAT,
+             "lon": settings.DEFAULT_HOME_LON
+--- a/app/services/safety_watchdog.py
++++ b/app/services/safety_watchdog.py
+@@ -7,6 +7,7 @@
+ """
+ 
+ from typing import List, Tuple
++import math
+ from app.fcu import get_fcu
+ from app.schemas.safety import PreflightCheckResult, PreflightCheckItem
+ from app.schemas.mission import WaypointItem, GeofencePolygon
+@@ -49,11 +50,27 @@
+         if not bat_ok:
+             intercepts.append(f"电量过低 ({bat_pct}% < {settings.MIN_TAKEOFF_BATTERY}%)")
+ 
++        if is_ros and getattr(settings, "ROS_VOLTAGE_POLICY", False):
++            # The operator-specified voltage policy is authoritative for this
++            # experimental aircraft; the generic 2S percentage is display only.
++            intercepts = [item for item in intercepts if not item.startswith("电量过低")]
++            voltage = battery.get("voltage", float("nan"))
++            bat_ok = math.isfinite(voltage) and voltage > settings.LANDING_VOLTAGE
++            items[-1] = PreflightCheckItem(name="动力电池电压", passed=bat_ok,
++                detail=f"当前 {voltage:.2f} V；自动降落阈值 {settings.LANDING_VOLTAGE:.1f} V")
++            if not bat_ok:
++                intercepts.append("电压已达自动降落阈值或电压数据无效")
++
+         # 检查项 3：GPS 定位质量 (T3 修复：ROS 模式如实声明卫星数不可用)
+         fix_type = gps.get("fix_type", 0)
+         sats = gps.get("satellites_visible", 0)
+         if is_ros:
+-            if fix_type >= 3:
++            if settings.ROS_CONTROL_PREFIX == "/eskf_control":
++                gps_ok = fix_type >= 2 and sats >= 10
++                detail = f"{gps['fix_desc']}，卫星 {sats} 颗（要求 ≥ 10）"
++                if not gps_ok:
++                    intercepts.append("GNSS 未定位或卫星不足 10 颗")
++            elif fix_type >= 3:
+                 gps_ok = True
+                 detail = f"{gps['fix_desc']}（警告：GNSS 卫星数不可用/本系统未由桥提供）"
+             elif fix_type == 0:
+@@ -102,7 +119,8 @@
+                 intercepts.append("起飞前需操作员物理观察确认电机状态")
+             else:
+                 ready_ok = True
+-                ready_detail = "操作员已物理确认地面与电机停转就绪"
++                ready_detail = ("一键起飞：由控制节点自动核验地面及飞控状态"
++                                if settings.ONE_CLICK_TAKEOFF else "操作员已物理确认地面与电机停转就绪")
+         else:
+             ready_ok = True
+             ready_detail = "地面就绪 (未在空中)"
+@@ -116,13 +134,16 @@
+         # 检查项 6：目标起飞高度合法性 (T2 修复：注明该值不随指令送达飞控)
+         alt_ok = (1.0 <= target_altitude <= 30.0)
+         detail_note = "（注：该值不随指令送达飞控）" if is_ros else ""
++        if is_ros and settings.ROS_CONTROL_PREFIX == "/eskf_control":
++            alt_ok = math.isfinite(target_altitude) and abs(target_altitude-1.0) < 1.e-6
++            detail_note = "（当前 ESKF 实验配置固定 1.0 m）"
+         items.append(PreflightCheckItem(
+             name="起飞高度参数",
+             passed=alt_ok,
+             detail=f"设定起飞高度: {target_altitude:.1f} m (限制: 1.0 ~ 30.0 m){detail_note}"
+         ))
+         if not alt_ok:
+-            intercepts.append(f"起飞高度 {target_altitude:.1f}m 超出 1.0~30.0m 允许区间")
++            intercepts.append(f"起飞高度 {target_altitude:.1f}m 不符合当前实验配置")
+ 
+         all_passed = len(intercepts) == 0
+         reason_str = "；".join(intercepts) if not all_passed else None

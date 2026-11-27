@@ -1,0 +1,17 @@
+# Python-only startup sequencing update over the validated 2026-10-24 image.
+# Build with the repository root as context. The normal Dockerfile can also
+# rebuild the whole workspace from the same sources.
+FROM ros-ws-gnss:eskf-control-20261024
+COPY --chown=1000:1000 --chmod=0755 src/gnss_filter/scripts/eskf_position_control_node.py /opt/ros_ws_gnss/src/gnss_filter/scripts/eskf_position_control_node.py
+COPY --chown=1000:1000 src/gnss_filter/test/test_eskf_control_ros.py /opt/ros_ws_gnss/src/gnss_filter/test/test_eskf_control_ros.py
+COPY --chown=1000:1000 src/gnss_filter/src/gnss_filter/feedback_control.py /opt/ros_ws_gnss/src/gnss_filter/src/gnss_filter/feedback_control.py
+COPY --chown=1000:1000 src/gnss_filter/test/test_eskf_position_feedback.py /opt/ros_ws_gnss/src/gnss_filter/test/test_eskf_position_feedback.py
+COPY --chown=1000:1000 --chmod=0755 src/fcu_core_v2/scripts/pi_square_flight.py /opt/ros_ws_gnss/src/fcu_core_v2/scripts/pi_square_flight.py
+COPY --chown=1000:1000 src/fcu_core_v2/test/test_pi_square_flight_runner.py /opt/ros_ws_gnss/src/fcu_core_v2/test/test_pi_square_flight_runner.py
+RUN python3 -m py_compile /opt/ros_ws_gnss/src/gnss_filter/scripts/eskf_position_control_node.py
+RUN python3 /opt/ros_ws_gnss/src/gnss_filter/test/test_eskf_position_feedback.py
+COPY --chown=1000:1000 src/gnss_filter/src/gnss_filter/eskf.py /opt/ros_ws_gnss/src/gnss_filter/src/gnss_filter/eskf.py
+COPY --chown=1000:1000 --chmod=0755 src/gnss_filter/scripts/imu_position_eskf_node.py /opt/ros_ws_gnss/src/gnss_filter/scripts/imu_position_eskf_node.py
+COPY --chown=1000:1000 src/gnss_filter/launch/ /opt/ros_ws_gnss/src/gnss_filter/launch/
+COPY --chown=1000:1000 src/gnss_filter/test/test_inertial_eskf.py /opt/ros_ws_gnss/src/gnss_filter/test/test_inertial_eskf.py
+RUN python3 /opt/ros_ws_gnss/src/gnss_filter/test/test_inertial_eskf.py

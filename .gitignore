@@ -50,3 +50,6 @@ id_ed25519.*
 local_config/
 config/local*.yaml
 config/local*.yml
+
+# Local analysis workspaces and original archives
+/tmp/

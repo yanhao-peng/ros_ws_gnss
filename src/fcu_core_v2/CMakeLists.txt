@@ -18,6 +18,7 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -Wall -g")
   rospy
   rosbag
   std_msgs
+  std_srvs
   image_transport
   tf
   serial
@@ -36,6 +37,7 @@ catkin_package(
   rospy
   sensor_msgs
   std_msgs
+  std_srvs
   tf
   serial
   quadrotor_msgs
@@ -90,6 +92,10 @@ target_link_libraries(fcu_server_006 ${catkin_LIBRARIES} )
 
 catkin_install_python(PROGRAMS
   scripts/check_imu_attitude.py
+  scripts/probe_mavlink_serial.py
+  scripts/pi_hover_test.py
+  scripts/pi_square_flight.py
+  scripts/pi_square_plan.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 

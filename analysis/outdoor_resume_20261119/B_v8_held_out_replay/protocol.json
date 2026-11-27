@@ -1,0 +1,188 @@
+{
+  "flight": {
+    "index": 1,
+    "flight_id": "paper_flight_B_20261119T135244Z_1d0960",
+    "data_file": "flight1.npz",
+    "extracted_sha256": "2e3be9cb45e3774c1caa3f5448b6e0f25727b10b92d0b94967089051621fb583",
+    "legacy_options": {
+      "acceleration_noise": 7.0710678118654755,
+      "bias_random_walk": 0.002,
+      "calibration_seconds": 30.0,
+      "max_imu_gap": 0.1,
+      "max_position_gap": 3.0,
+      "max_position_lag": 0.25,
+      "max_speed": 5.0,
+      "minimum_calibration_samples": 100,
+      "position_sigma": [
+        0.03,
+        0.03,
+        0.04
+      ]
+    },
+    "eskf_options": {
+      "acceleration_model_density": 0.3,
+      "acceleration_noise": 0.3,
+      "bias_random_walk": 0.002,
+      "calibration_accel_std": 0.15,
+      "calibration_gyro_std": 0.01,
+      "calibration_max_accel_error": 1.0,
+      "calibration_max_gyro": 0.1,
+      "calibration_max_position_span": 0.5,
+      "calibration_max_rotation": 0.1,
+      "calibration_seconds": 30.0,
+      "gyro_bias_random_walk": 0.0002,
+      "gyro_noise": 0.015,
+      "initial_accel_bias_sigma": 0.1,
+      "initial_attitude_sigma": 0.05,
+      "initial_gyro_bias_sigma": 0.01,
+      "innovation_gate": 16.27,
+      "max_imu_gap": 0.1,
+      "max_position_gap": 3.0,
+      "max_position_lag": 0.25,
+      "max_speed": 5.0,
+      "minimum_calibration_samples": 100,
+      "orientation_timeout": 1.0,
+      "position_sigma": [
+        0.03,
+        0.03,
+        0.04
+      ]
+    },
+    "route_s": [
+      119.32586598396301,
+      150.6240291595459
+    ],
+    "static_s": [
+      57.765117168426514,
+      102.76511716842651
+    ],
+    "windows": [
+      {
+        "id": "leg1_0.5s",
+        "leg": 1,
+        "duration_s": 0.5,
+        "start_s": 121.32586598396301,
+        "end_s": 121.82586598396301,
+        "branch_index": 25482,
+        "stop_index": 26024,
+        "reference_samples": 5
+      },
+      {
+        "id": "leg1_1s",
+        "leg": 1,
+        "duration_s": 1.0,
+        "start_s": 121.32586598396301,
+        "end_s": 122.32586598396301,
+        "branch_index": 25482,
+        "stop_index": 26129,
+        "reference_samples": 10
+      },
+      {
+        "id": "leg1_2s",
+        "leg": 1,
+        "duration_s": 2.0,
+        "start_s": 121.32586598396301,
+        "end_s": 123.32586598396301,
+        "branch_index": 25482,
+        "stop_index": 26339,
+        "reference_samples": 20
+      },
+      {
+        "id": "leg2_0.5s",
+        "leg": 2,
+        "duration_s": 0.5,
+        "start_s": 129.12424898147583,
+        "end_s": 129.62424898147583,
+        "branch_index": 27121,
+        "stop_index": 27662,
+        "reference_samples": 5
+      },
+      {
+        "id": "leg2_1s",
+        "leg": 2,
+        "duration_s": 1.0,
+        "start_s": 129.12424898147583,
+        "end_s": 130.12424898147583,
+        "branch_index": 27121,
+        "stop_index": 27767,
+        "reference_samples": 10
+      },
+      {
+        "id": "leg2_2s",
+        "leg": 2,
+        "duration_s": 2.0,
+        "start_s": 129.12424898147583,
+        "end_s": 131.12424898147583,
+        "branch_index": 27121,
+        "stop_index": 27977,
+        "reference_samples": 20
+      },
+      {
+        "id": "leg3_0.5s",
+        "leg": 3,
+        "duration_s": 0.5,
+        "start_s": 136.9241178035736,
+        "end_s": 137.4241178035736,
+        "branch_index": 28758,
+        "stop_index": 29300,
+        "reference_samples": 5
+      },
+      {
+        "id": "leg3_1s",
+        "leg": 3,
+        "duration_s": 1.0,
+        "start_s": 136.9241178035736,
+        "end_s": 137.9241178035736,
+        "branch_index": 28758,
+        "stop_index": 29405,
+        "reference_samples": 10
+      },
+      {
+        "id": "leg3_2s",
+        "leg": 3,
+        "duration_s": 2.0,
+        "start_s": 136.9241178035736,
+        "end_s": 138.9241178035736,
+        "branch_index": 28758,
+        "stop_index": 29615,
+        "reference_samples": 20
+      },
+      {
+        "id": "leg4_0.5s",
+        "leg": 4,
+        "duration_s": 0.5,
+        "start_s": 144.72418904304504,
+        "end_s": 145.22418904304504,
+        "branch_index": 30396,
+        "stop_index": 30938,
+        "reference_samples": 5
+      },
+      {
+        "id": "leg4_1s",
+        "leg": 4,
+        "duration_s": 1.0,
+        "start_s": 144.72418904304504,
+        "end_s": 145.72418904304504,
+        "branch_index": 30396,
+        "stop_index": 31043,
+        "reference_samples": 10
+      },
+      {
+        "id": "leg4_2s",
+        "leg": 4,
+        "duration_s": 2.0,
+        "start_s": 144.72418904304504,
+        "end_s": 146.72418904304504,
+        "branch_index": 30396,
+        "stop_index": 31253,
+        "reference_samples": 20
+      }
+    ]
+  },
+  "source_group": "B",
+  "independent_flights": 1,
+  "source_bag_sha256": "a08a3b902cb11547041e2c6525604cf726b8b972556b619d53bd0d2267cb3e7f",
+  "evaluator_sha256": "d22eacc1d0a019480a4b80a2a60c39ddac12f82d0e82e074ff7412bce3a65cfd",
+  "purpose": "Additional replay on a new KF-controlled recording with its frozen field parameters",
+  "reference": "Withheld onboard FCU position; tracking was not changed by offline methods"
+}

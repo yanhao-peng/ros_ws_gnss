@@ -1,0 +1,12 @@
+﻿panel,series,metric,value,unit,source
+a,原始位置,cross_track_rms,31.60729153286706,cm,analysis/ekf_live_ground_20260920/metrics.json
+a,野值保持,cross_track_rms,31.606431915080808,cm,analysis/ekf_live_ground_20260920/metrics.json
+a,五点移动平均,cross_track_rms,31.511396404259035,cm,analysis/ekf_live_ground_20260920/metrics.json
+a,九状态 KF,cross_track_rms,32.88335533677497,cm,analysis/ekf_live_ground_20260920/metrics.json
+b,九状态 KF,velocity_rms,1.6522629279496148,cm/s,analysis/eskf_20261022/results/live_static/metrics.json
+b,完整 ESKF,velocity_rms,0.46419477111177443,cm/s,analysis/eskf_20261022/results/live_static/metrics.json
+online_check,完整 ESKF,output_count,9010,count,analysis/eskf_20261022/results/live_check.txt
+online_check,完整 ESKF,received_rate,199.999692192725,Hz,analysis/eskf_20261022/results/live_check.txt
+online_check,完整 ESKF,resets,0,count,analysis/eskf_20261022/results/live_check.txt
+online_check,完整 ESKF,numerical_faults,0,count,analysis/eskf_20261022/results/live_check.txt
+online_check,完整 ESKF,invalid_outputs,0,count,analysis/eskf_20261022/results/live_check.txt

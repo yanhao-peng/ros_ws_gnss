@@ -1,0 +1,24 @@
+{
+  "legacy": "legacy_default",
+  "eskf": "eskf_matched",
+  "objective": "equal-weight full-window horizontal RMSE + 10m * missing-output fraction",
+  "development_seeds": [
+    2026111200,
+    2026111201,
+    2026111202
+  ],
+  "development_scores": {
+    "legacy_default": 0.07123658125927278,
+    "legacy_matched": 0.08458568529469135,
+    "eskf_default": 0.02408516748714329,
+    "eskf_matched": 0.01978596655026273,
+    "eskf_tracking": 0.02509873207966749
+  },
+  "source_sha256": {
+    "scripts\\run_bias_mechanism_experiment.py": "7aa3973a0b7eef4f7df95153103af31cef0df1d8cb427b4162c417d2daa44381",
+    "scripts\\run_simulation_suite.py": "ba8ea7d400d4d98fb5a105bf7bca4cf30b7859dd67c2f3b2ecad2f18acdf3acf",
+    "scripts\\imu_position_ekf_node.py": "ec6ad02e480f54ce35b4282082cfe4dee184cc86585195021559456e64539040",
+    "src\\gnss_filter\\eskf.py": "d252b183dfaa52e0a947f0e078c4e7590099add7d99119369a9ed8c227a44c90",
+    "src\\gnss_filter\\eskf_runtime.py": "40b0533f9fab2aeb1074b3587ebe0935a2d16452f3fe372659f3690c75df43ad"
+  }
+}

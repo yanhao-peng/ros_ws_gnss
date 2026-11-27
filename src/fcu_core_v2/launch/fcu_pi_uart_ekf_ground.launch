@@ -1,0 +1,24 @@
+<launch>
+  <!-- Pi UART telemetry plus the isolated ground-validation EKF. -->
+  <arg name="serial_port" default="/dev/serial0" />
+  <arg name="baud" default="460800" />
+  <arg name="imu_rate_hz" default="200.0" />
+  <arg name="calibration_seconds" default="30.0" />
+  <arg name="telemetry_only" default="true" />
+  <arg name="flight_commands_only" default="false" />
+  <arg name="square_control_enabled" default="false" />
+
+  <include file="$(find fcu_core)/launch/fcu_pi_uart.launch">
+    <arg name="serial_port" value="$(arg serial_port)" />
+    <arg name="baud" value="$(arg baud)" />
+    <arg name="imu_rate_hz" value="$(arg imu_rate_hz)" />
+    <arg name="telemetry_only" value="$(arg telemetry_only)" />
+    <arg name="flight_commands_only" value="$(arg flight_commands_only)" />
+    <arg name="square_control_enabled" value="$(arg square_control_enabled)" />
+  </include>
+
+  <include file="$(find gnss_filter)/launch/imu_position_ekf.launch">
+    <arg name="calibration_seconds" value="$(arg calibration_seconds)" />
+    <arg name="use_sim_time" value="false" />
+  </include>
+</launch>

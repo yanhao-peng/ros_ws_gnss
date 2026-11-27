@@ -1,0 +1,23 @@
+{
+  "independent_flights": 3,
+  "nominal_filter_runs": 9,
+  "independent_dropout_branch_runs": 108,
+  "heldout_windows_per_method": 36,
+  "window_metric_rows": 216,
+  "position_reference_coverage": 1.0,
+  "normal_imu_output_coverage": 1.0,
+  "normal_route_resets": 0,
+  "dropout_plus_recovery_resets": 0,
+  "branch_equivalence_tests_passed": 4,
+  "estimator_source_hashes_match_protocol": true,
+  "extracted_inputs_hashes_match": true,
+  "analysis_source_sha256": {
+    "extract_inputs.py": "9d50936943cd12ebfe8e686643839453ee570dba4fef9ef770792053032b6dac",
+    "run_comparison.py": "d22eacc1d0a019480a4b80a2a60c39ddac12f82d0e82e074ff7412bce3a65cfd",
+    "test_comparison.py": "fded3e333508c59028802080dbc426bb1cd714271d34777a106eb81f0ff6fe87",
+    "make_figures.py": "581a9f2762c8b5c661532d74ff64edb62fda9e54090481810e81961cb878e2e6",
+    "audit_figures.py": "d22b6959600ddd58e891c1df1da75ffb204ef059508703ca678bcd2e1249cc26",
+    "build_report.py": "0759ed9e2c802f9ef78370d3ce07e1cc0987eb977b7aa9affe789d97e168d990"
+  },
+  "protocol_sha256": "dad6ff4e0952781718f02e6c23aabe743b09b0eabcced3a8a5418c424f306f74"
+}

@@ -1,0 +1,17 @@
+<launch>
+  <!-- Opt-in square target receiver. Default Pi service remains telemetry-only. -->
+  <arg name="serial_port" default="/dev/serial0" />
+  <arg name="baud" default="460800" />
+  <arg name="imu_rate_hz" default="200.0" />
+  <arg name="square_max_radius" default="8.5" />
+  <param name="/fcu_bridge_001/square_max_radius" value="$(arg square_max_radius)" />
+
+  <include file="$(find fcu_core)/launch/fcu_pi_uart_ekf_ground.launch">
+    <arg name="serial_port" value="$(arg serial_port)" />
+    <arg name="baud" value="$(arg baud)" />
+    <arg name="imu_rate_hz" value="$(arg imu_rate_hz)" />
+    <arg name="telemetry_only" value="false" />
+    <arg name="flight_commands_only" value="true" />
+    <arg name="square_control_enabled" value="true" />
+  </include>
+</launch>

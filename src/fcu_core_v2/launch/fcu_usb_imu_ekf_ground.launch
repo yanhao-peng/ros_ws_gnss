@@ -3,10 +3,14 @@
   <arg name="serial_port" default="/dev/ttyACM0" />
   <arg name="baud" default="460800" />
   <arg name="calibration_seconds" default="30.0" />
+  <arg name="heartbeat_as_onboard_controller" default="true" />
+  <arg name="mavlink_system_id" default="253" />
 
   <include file="$(find fcu_core)/launch/fcu_usb_imu.launch">
     <arg name="serial_port" value="$(arg serial_port)" />
     <arg name="baud" value="$(arg baud)" />
+    <arg name="heartbeat_as_onboard_controller" value="$(arg heartbeat_as_onboard_controller)" />
+    <arg name="mavlink_system_id" value="$(arg mavlink_system_id)" />
   </include>
 
   <include file="$(find gnss_filter)/launch/imu_position_ekf.launch">

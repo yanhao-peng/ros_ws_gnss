@@ -1,0 +1,18 @@
+<launch>
+  <!-- Separate entry point for the nonlinear ESKF and read-only UART bridge. -->
+  <arg name="serial_port" default="/dev/serial0" />
+  <arg name="baud" default="460800" />
+  <arg name="imu_rate_hz" default="200.0" />
+  <arg name="calibration_seconds" default="30.0" />
+  <include file="$(find fcu_core)/launch/fcu_pi_uart.launch">
+    <arg name="serial_port" value="$(arg serial_port)" />
+    <arg name="baud" value="$(arg baud)" />
+    <arg name="imu_rate_hz" value="$(arg imu_rate_hz)" />
+    <arg name="telemetry_only" value="true" />
+    <arg name="flight_commands_only" value="false" />
+    <arg name="square_control_enabled" value="false" />
+  </include>
+  <include file="$(find gnss_filter)/launch/imu_position_eskf.launch">
+    <arg name="calibration_seconds" value="$(arg calibration_seconds)" />
+  </include>
+</launch>

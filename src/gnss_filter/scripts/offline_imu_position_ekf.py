@@ -19,10 +19,6 @@ import math
 import os
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import rosbag
 
@@ -477,6 +473,10 @@ def write_csv(path, times, raw, filtered, moving, ekf):
 
 
 def make_plot(path, static_data, route_data, static_results, route_results, legs, dropout):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     figure, axes = plt.subplots(2, 2, figsize=(13, 10), constrained_layout=True)
     colors = {"raw": "#777777", "outlier": "#c44e52", "moving": "#4c72b0", "ekf": "#55a868"}
     labels = {"raw": "Raw local position", "outlier": "Outlier hold", "moving": "5-point average", "ekf": "IMU + position EKF"}

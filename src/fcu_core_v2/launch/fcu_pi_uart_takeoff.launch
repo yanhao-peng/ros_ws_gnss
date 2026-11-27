@@ -1,0 +1,14 @@
+<launch>
+  <!-- Explicit operator-triggered arm/takeoff/land/disarm services over Pi UART. -->
+  <arg name="serial_port" default="/dev/serial0" />
+  <arg name="baud" default="460800" />
+  <arg name="imu_rate_hz" default="200.0" />
+
+  <include file="$(find fcu_core)/launch/fcu_pi_uart_ekf_ground.launch">
+    <arg name="serial_port" value="$(arg serial_port)" />
+    <arg name="baud" value="$(arg baud)" />
+    <arg name="imu_rate_hz" value="$(arg imu_rate_hz)" />
+    <arg name="telemetry_only" value="false" />
+    <arg name="flight_commands_only" value="true" />
+  </include>
+</launch>

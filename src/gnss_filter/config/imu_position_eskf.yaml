@@ -1,0 +1,30 @@
+# Initial ESKF settings; validate against recordings before control integration.
+# Body = FLU, world = NWU/map. All angles are in radians.
+frame_id: map
+calibration_seconds: 30.0
+minimum_calibration_samples: 100
+position_sigma: 0.03
+vertical_position_sigma: 0.04
+# Per-sample standard deviations (m/s^2 and rad/s).
+acceleration_noise: 0.30
+gyro_noise: 0.015
+# Bias random walk densities (m/s^2/sqrt(s), rad/s/sqrt(s)).
+bias_random_walk: 0.002
+gyro_bias_random_walk: 0.0002
+initial_attitude_sigma: 0.05
+initial_accel_bias_sigma: 0.10
+initial_gyro_bias_sigma: 0.01
+# Normalized innovation squared threshold for a 3-D position measurement.
+innovation_gate: 16.27
+max_speed: 5.0
+max_imu_gap: 0.10
+max_position_gap: 3.0
+max_position_lag: 0.25
+orientation_timeout: 1.0
+# Require a continuous stationary window; motion restarts the window.
+calibration_max_gyro: 0.10
+calibration_max_accel_error: 1.0
+calibration_max_rotation: 0.10
+calibration_max_position_span: 0.50
+calibration_accel_std: 0.15
+calibration_gyro_std: 0.01

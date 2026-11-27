@@ -1,0 +1,85 @@
+{
+  "protocol": "bias_mechanism_v1",
+  "phase": "test",
+  "seeds": [
+    2026111300,
+    2026111301,
+    2026111302,
+    2026111303,
+    2026111304,
+    2026111305,
+    2026111306,
+    2026111307,
+    2026111308,
+    2026111309,
+    2026111310,
+    2026111311,
+    2026111312,
+    2026111313,
+    2026111314,
+    2026111315,
+    2026111316,
+    2026111317,
+    2026111318,
+    2026111319
+  ],
+  "scenarios": [
+    "mild_constant",
+    "dynamic_constant",
+    "dynamic_drift",
+    "dynamic_drift_drop1",
+    "dynamic_drift_drop2",
+    "reference_attitude_drift"
+  ],
+  "profiles": {
+    "legacy_default": {
+      "acceleration_noise": 0.3
+    },
+    "legacy_matched": {
+      "acceleration_noise": 0.03
+    },
+    "eskf_default": {},
+    "eskf_matched": {
+      "acceleration_noise": 0.03,
+      "gyro_noise": 0.002
+    },
+    "eskf_tracking": {
+      "gyro_bias_random_walk": 0.001
+    }
+  },
+  "selection": {
+    "legacy": "legacy_default",
+    "eskf": "eskf_matched",
+    "objective": "equal-weight full-window horizontal RMSE + 10m * missing-output fraction",
+    "development_seeds": [
+      2026111200,
+      2026111201,
+      2026111202
+    ],
+    "development_scores": {
+      "legacy_default": 0.07123658125927278,
+      "legacy_matched": 0.08458568529469135,
+      "eskf_default": 0.02408516748714329,
+      "eskf_matched": 0.01978596655026273,
+      "eskf_tracking": 0.02509873207966749
+    },
+    "source_sha256": {
+      "scripts\\run_bias_mechanism_experiment.py": "7aa3973a0b7eef4f7df95153103af31cef0df1d8cb427b4162c417d2daa44381",
+      "scripts\\run_simulation_suite.py": "ba8ea7d400d4d98fb5a105bf7bca4cf30b7859dd67c2f3b2ecad2f18acdf3acf",
+      "scripts\\imu_position_ekf_node.py": "ec6ad02e480f54ce35b4282082cfe4dee184cc86585195021559456e64539040",
+      "src\\gnss_filter\\eskf.py": "d252b183dfaa52e0a947f0e078c4e7590099add7d99119369a9ed8c227a44c90",
+      "src\\gnss_filter\\eskf_runtime.py": "40b0533f9fab2aeb1074b3587ebe0935a2d16452f3fe372659f3690c75df43ad"
+    }
+  },
+  "selection_sha256": "5083c976485f4d291e85b46dd16fa78d19e70e661ffe88ff57270c08a8fa8bae",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.4.4",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "source_sha256": {
+    "scripts\\run_bias_mechanism_experiment.py": "7aa3973a0b7eef4f7df95153103af31cef0df1d8cb427b4162c417d2daa44381",
+    "scripts\\run_simulation_suite.py": "ba8ea7d400d4d98fb5a105bf7bca4cf30b7859dd67c2f3b2ecad2f18acdf3acf",
+    "scripts\\imu_position_ekf_node.py": "ec6ad02e480f54ce35b4282082cfe4dee184cc86585195021559456e64539040",
+    "src\\gnss_filter\\eskf.py": "d252b183dfaa52e0a947f0e078c4e7590099add7d99119369a9ed8c227a44c90",
+    "src\\gnss_filter\\eskf_runtime.py": "40b0533f9fab2aeb1074b3587ebe0935a2d16452f3fe372659f3690c75df43ad"
+  }
+}

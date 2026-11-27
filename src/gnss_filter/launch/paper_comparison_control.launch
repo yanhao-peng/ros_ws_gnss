@@ -1,0 +1,32 @@
+<launch>
+  <!-- Preparation default is non-actuating. Operational use requires exclusive controller ownership. -->
+  <arg name="feedback_mode" default="eskf" />
+  <arg name="allow_flight_commands" default="false" />
+  <arg name="control_prefix" default="/paper_control" />
+  <arg name="command_topic" default="/paper_control/computed_target" />
+  <arg name="record_directory" default="/experiments" />
+  <!-- The FCU container already owns /imu_position_ekf. Do not replace it. -->
+  <node pkg="gnss_filter" type="paper_legacy_filter.py"
+        name="paper_comparison_legacy_filter" output="screen" required="true">
+    <rosparam command="load" file="$(find gnss_filter)/config/imu_position_ekf.yaml" />
+    <param name="output_topic" value="/paper_comparison/legacy_odom" />
+    <param name="status_topic" value="/paper_comparison/legacy_status" />
+  </node>
+  <node pkg="gnss_filter" type="paper_inertial_filter.py"
+        name="imu_position_eskf" output="screen" required="true">
+    <rosparam command="load" file="$(find gnss_filter)/config/imu_position_eskf.yaml" />
+    <param name="acceleration_model_density" value="0.3" />
+  </node>
+  <node pkg="gnss_filter" type="paper_position_control.py"
+        name="paper_position_control" output="screen" required="true">
+    <param name="feedback_mode" value="$(arg feedback_mode)" />
+    <param name="feedback_topic" value="$(eval {'fcu':'/odom_global_001','legacy_kf':'/paper_comparison/legacy_odom','eskf':'/odom_global_eskf'}[arg('feedback_mode')])" />
+    <param name="estimator_status_topic" value="$(eval '/paper_comparison/legacy_status' if arg('feedback_mode') == 'legacy_kf' else '/imu_position_eskf/status')" />
+    <param name="control_prefix" value="$(arg control_prefix)" />
+    <param name="command_topic" value="$(arg command_topic)" />
+    <param name="allow_flight_commands" value="$(arg allow_flight_commands)" type="bool" />
+    <param name="record_directory" value="$(arg record_directory)" />
+    <param name="landing_voltage" value="5.1" />
+    <param name="takeoff_height" value="1.0" />
+  </node>
+</launch>

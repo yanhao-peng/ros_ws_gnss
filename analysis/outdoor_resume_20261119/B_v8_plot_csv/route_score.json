@@ -1,0 +1,17 @@
+{
+  "horizontal_active_segment_rmse_m": 0.048089402203002486,
+  "height_target_rmse_m": 0.10043648983536063,
+  "maximum_segment_distance_m": 0.20999293363417687,
+  "scored_samples": 313,
+  "group": "B",
+  "method": "legacy_9state_kf_position_feedback",
+  "square_complete": true,
+  "route_duration_s": 31.299789905548096,
+  "observed_landed": true,
+  "operator_confirmed_stopped": true,
+  "fcu_landing_requests": 1,
+  "landing_request_to_motor_stop_s": 4.109692573547363,
+  "minimum_motor_running_voltage_V": 6.254000186920166,
+  "physical_position_reference_available": false,
+  "reference": "Common FCU position in map coordinates, scored against finite active reference segments"
+}

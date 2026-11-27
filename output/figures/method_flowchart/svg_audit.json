@@ -1,0 +1,13 @@
+{
+  "auditable": true,
+  "width_mm": 183.0,
+  "text_count": 150,
+  "minimum_found_pt": 5.000000004629631,
+  "maximum_found_pt": 7.000000006481484,
+  "thresholds": {
+    "min_pt": 5.0,
+    "max_pt": 7.0,
+    "max_width_mm": 183.0
+  },
+  "findings": []
+}

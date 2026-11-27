@@ -1,0 +1,29 @@
+{
+  "protocol": "simulation_suite_v1",
+  "seeds": [
+    2026111100
+  ],
+  "scenarios": [
+    "straight",
+    "turn",
+    "attitude_drift",
+    "dropout_0.5s",
+    "dropout_1s",
+    "dropout_2s",
+    "spikes"
+  ],
+  "dt_s": 0.01,
+  "duration_s": 65.0,
+  "motion_start_s": 35.0,
+  "score_start_s": 36.0,
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.4.4",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "workers": 1,
+  "source_sha256": {
+    "scripts\\run_simulation_suite.py": "ba8ea7d400d4d98fb5a105bf7bca4cf30b7859dd67c2f3b2ecad2f18acdf3acf",
+    "scripts\\imu_position_ekf_node.py": "ec6ad02e480f54ce35b4282082cfe4dee184cc86585195021559456e64539040",
+    "src\\gnss_filter\\eskf.py": "d252b183dfaa52e0a947f0e078c4e7590099add7d99119369a9ed8c227a44c90",
+    "src\\gnss_filter\\eskf_runtime.py": "40b0533f9fab2aeb1074b3587ebe0935a2d16452f3fe372659f3690c75df43ad"
+  }
+}

@@ -1,0 +1,46 @@
+services:
+  fcu:
+    image: ros-ws-gnss:eskf-control-20261024
+    volumes:
+      - /home/pi/flight-experiments:/experiments:rw
+    command:
+      - roslaunch
+      - fcu_core
+      - fcu_pi_uart_square.launch
+      - serial_port:=/dev/serial0
+      - baud:=460800
+      - imu_rate_hz:=200.0
+      - square_max_radius:=8.5
+  eskf:
+    image: ros-ws-gnss:eskf-control-20261025-model-noise
+    volumes:
+      - /home/pi/flight-experiments:/experiments:rw
+    init: true
+    network_mode: host
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m
+    environment:
+      ROS_IP: 127.0.0.1
+      ROS_MASTER_URI: http://127.0.0.1:11311
+      ROS_HOME: /tmp/eskf_ros
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    command:
+      - roslaunch
+      - --wait
+      - gnss_filter
+      - eskf_flight_control.launch
+      - landing_voltage:=5.1
+      - takeoff_height:=1.0
+    stop_grace_period: 10s

@@ -37,6 +37,8 @@ class LiveCheck:
         stamp = msg.header.stamp.to_sec()
         position = msg.pose.pose.position
         velocity = msg.twist.twist.linear
+        orientation = msg.pose.pose.orientation
+        angular_velocity = msg.twist.twist.angular
         values = [
             stamp,
             position.x,
@@ -52,13 +54,18 @@ class LiveCheck:
             msg.twist.covariance[7],
             msg.twist.covariance[14],
         ]
+        extra_values = [orientation.x, orientation.y, orientation.z, orientation.w,
+                        angular_velocity.x, angular_velocity.y, angular_velocity.z]
+        extra_values += list(msg.pose.covariance) + list(msg.twist.covariance)
+        quaternion_norm = math.sqrt(sum(value * value for value in extra_values[:4]))
         with self.lock:
             if self.last_sensor_stamp is not None and stamp <= self.last_sensor_stamp:
                 self.non_monotonic_stamps += 1
             self.last_sensor_stamp = stamp
-            if not all(math.isfinite(value) for value in values) or any(
+            if (not all(math.isfinite(value) for value in values + extra_values)
+                    or abs(quaternion_norm - 1.0) > 1.0e-5 or any(
                 value <= 0.0 for value in values[7:]
-            ):
+            )):
                 self.invalid_outputs += 1
             self.output_count += 1
             if self.first_arrival is None:
@@ -107,6 +114,17 @@ def evaluate(snapshot, minimum_rate, maximum_rejections, maximum_resets):
         failures.append("位置拒绝数超过限制")
     if status is not None and status.get("resets", 0) > maximum_resets:
         failures.append("EKF 重置数超过限制")
+    if status is not None and status.get("model") == "inertial_eskf_15":
+        if status.get("numerical_faults", 0):
+            failures.append("ESKF 出现数值故障")
+        if status.get("invalid_imu_messages", 0):
+            failures.append("ESKF 收到无效 IMU 数据")
+        norm = status.get("quaternion_norm", float("nan"))
+        diagonal = status.get("covariance_diagonal", [])
+        if not math.isfinite(norm) or abs(norm-1.0) > 1.0e-5:
+            failures.append("ESKF 姿态四元数无效")
+        if len(diagonal) != 15 or not all(math.isfinite(value) and value > 0. for value in diagonal):
+            failures.append("ESKF 15 维状态协方差无效")
     return failures
 
 

@@ -1,0 +1,14 @@
+# Incremental control image; retains the working transport/toolchain layers.
+FROM ros-ws-gnss:pi-arm64
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY src/gnss_filter /opt/ros_ws_gnss/src/gnss_filter
+COPY src/fcu_core_v2/src/fcu_bridge_001.cpp /opt/ros_ws_gnss/src/fcu_core_v2/src/fcu_bridge_001.cpp
+COPY src/fcu_core_v2/launch/fcu_pi_uart_square.launch /opt/ros_ws_gnss/src/fcu_core_v2/launch/fcu_pi_uart_square.launch
+COPY src/fcu_core_v2/scripts /opt/ros_ws_gnss/src/fcu_core_v2/scripts
+COPY src/fcu_core_v2/CMakeLists.txt /opt/ros_ws_gnss/src/fcu_core_v2/CMakeLists.txt
+RUN source /opt/ros/noetic/setup.bash \
+    && source /opt/ros_ws_gnss/devel/setup.bash \
+    && cd /opt/ros_ws_gnss \
+    && catkin_make fcu_bridge_001 -DCMAKE_BUILD_TYPE=Release
+USER rosuser

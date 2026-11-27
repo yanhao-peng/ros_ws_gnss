@@ -1,0 +1,19 @@
+<launch>
+  <!-- Run beside the legacy nine-state filter, with independent outputs. -->
+  <arg name="imu_topic" default="/imu_global_001" />
+  <arg name="position_topic" default="/odom_global_001" />
+  <arg name="output_topic" default="/odom_global_eskf" />
+  <arg name="status_topic" default="/imu_position_eskf/status" />
+  <arg name="calibration_seconds" default="30.0" />
+  <arg name="acceleration_model_density" default="0.0" />
+  <node pkg="gnss_filter" type="imu_position_eskf_node.py"
+        name="imu_position_eskf" output="screen">
+    <rosparam command="load" file="$(find gnss_filter)/config/imu_position_eskf.yaml" />
+    <param name="imu_topic" value="$(arg imu_topic)" />
+    <param name="position_topic" value="$(arg position_topic)" />
+    <param name="output_topic" value="$(arg output_topic)" />
+    <param name="status_topic" value="$(arg status_topic)" />
+    <param name="calibration_seconds" value="$(arg calibration_seconds)" />
+    <param name="acceleration_model_density" value="$(arg acceleration_model_density)" />
+  </node>
+</launch>

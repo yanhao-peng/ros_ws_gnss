@@ -1,0 +1,7 @@
+{
+  "max_speed_mps": 2.574161943077043,
+  "max_acceleration_mps2": 1.09672588128499,
+  "max_tilt_deg": 6.378570328987137,
+  "max_body_rate_radps": 0.15074482898167088,
+  "sampling_s": 0.05
+}

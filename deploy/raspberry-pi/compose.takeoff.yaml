@@ -1,0 +1,9 @@
+services:
+  fcu:
+    command:
+      - roslaunch
+      - fcu_core
+      - fcu_pi_uart_takeoff.launch
+      - serial_port:=/dev/serial0
+      - baud:=460800
+      - imu_rate_hz:=200.0

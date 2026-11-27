@@ -1,4 +1,5 @@
 #include <ros/ros.h>
+#include "square_landing_gate.h"
 #include <eigen3/Eigen/Dense>
 #include <serial/serial.h>
 #include <sensor_msgs/Imu.h>
@@ -7,12 +8,16 @@
 #include <nav_msgs/Odometry.h>
 #include <nav_msgs/Path.h>
 #include <geometry_msgs/PoseStamped.h>
+#include <geometry_msgs/PointStamped.h>
 #include <geometry_msgs/Quaternion.h>
 #include <geometry_msgs/InertiaStamped.h>
 #include <std_msgs/String.h>
 #include <std_msgs/Empty.h>
 #include <std_msgs/Int16.h>
+#include <std_msgs/UInt8.h>
+#include <std_msgs/UInt32.h>
 #include <std_msgs/Float32MultiArray.h>
+#include <std_srvs/Trigger.h>
 #include <tf/transform_broadcaster.h>
 #include <cmath>
 #include <algorithm>
@@ -44,6 +49,15 @@ static bool use_uwb=true;//是否使用UWB基站
 static bool set_goal=false;//远程电脑用于设置轨迹规划的目标，机载电脑应为false
 static bool simple_target=true;//仅机载电脑配置：是否为简单目标点,simple_target表示目标只有位置，没有速度和加速度
 static bool telemetry_only=false;
+static bool flight_commands_only=false;
+static bool square_control_enabled=false;
+static double square_max_radius=6.8;
+static bool heartbeat_as_onboard_controller=false;
+static int mavlink_system_id=254;
+static int fcu_target_system_id=1;
+static int fcu_target_component_id=1;
+static bool heartbeat_armed_state_reliable=true;
+static bool vendor_legacy_command_ack=false;
 static double imu_rate_hz=50.0;
 static double scaled_imu_accel_scale=0.001;
 static string imu_frame_id="imu_link";
@@ -91,6 +105,16 @@ static bool imu_previous_orientation_valid=false;
 static geometry_msgs::Quaternion imu_previous_orientation;
 static double imu_last_published=0.0;
 static double serial_last_open_attempt=0.0;
+static double last_fcu_heartbeat_wall=0.0;
+static double last_arm_request_wall=0.0;
+static double last_fcu_pose_wall=0.0;
+static double square_last_target_wall=0.0;
+static double square_origin_x=0.0;
+static double square_origin_y=0.0;
+static double square_takeoff_yaw=0.0;
+static bool square_session_active=false;
+static SquareLandingGate square_landing_gate;
+static bool square_targets_started=false;
 static bool log_all_mavlink_msgids=false;
 static bool log_mavlink_tx=false;
 ros::Subscriber gnss_origin;
@@ -102,10 +126,18 @@ ros::Subscriber gnss_001;
 ros::Subscriber cmd;
 ros::Subscriber mission;
 ros::Subscriber motion;
+ros::Subscriber square_target_sub;
+ros::ServiceServer arm_service;
+ros::ServiceServer takeoff_service;
+ros::ServiceServer land_service;
+ros::ServiceServer disarm_service;
 ros::Publisher path_global;
 ros::Publisher goal;
 ros::Publisher command;
 ros::Publisher battery;
+ros::Publisher fcu_base_mode_pub;
+ros::Publisher fcu_custom_mode_pub;
+ros::Publisher fcu_system_status_pub;
 ros::Publisher uwb_distance;
 std_msgs::Int16 cmd_pub;
 std_msgs::Float32MultiArray uwb_distance_pub;
@@ -376,6 +408,22 @@ void send_mavlink_link_ping(){
 }
 
 const char *mav_result_name(uint8_t result){
+	// Mcontroller-v7 uses its legacy MAV_CMD_ACK enum inside COMMAND_ACK:
+	// 1 means OK and 2 means FAIL, unlike the standard MAV_RESULT enum.
+	if(vendor_legacy_command_ack){
+		switch(result){
+			case 1: return "VENDOR_ACK_OK (execution not confirmed)";
+			case 2: return "VENDOR_ACK_ERR_FAIL";
+			case 3: return "VENDOR_ACK_ERR_ACCESS_DENIED";
+			case 4: return "VENDOR_ACK_ERR_NOT_SUPPORTED";
+			case 5: return "VENDOR_ACK_ERR_COORDINATE_FRAME_NOT_SUPPORTED";
+			case 6: return "VENDOR_ACK_ERR_COORDINATES_OUT_OF_RANGE";
+			case 7: return "VENDOR_ACK_ERR_X_LAT_OUT_OF_RANGE";
+			case 8: return "VENDOR_ACK_ERR_Y_LON_OUT_OF_RANGE";
+			case 9: return "VENDOR_ACK_ERR_Z_ALT_OUT_OF_RANGE";
+			default: return "VENDOR_ACK_UNKNOWN";
+		}
+	}
 	switch(result){
 		case MAV_RESULT_ACCEPTED:
 			return "ACCEPTED";
@@ -480,6 +528,8 @@ void reset_serial_link(){
   vision_orientation_last_received=0.0;
   imu_previous_orientation_valid=false;
   imu_last_published=0.0;
+  last_fcu_heartbeat_wall=0.0;
+  last_arm_request_wall=0.0;
   mavlink_seen_msgids.clear();
   mavlink_message_stats.clear();
   mavlink_stats_last_report=0.0;
@@ -516,9 +566,11 @@ bool open_serial_link(){
 void mav_send_heartbeat(void){
   mavlink_message_t msg_heartbeat;
   mavlink_heartbeat_t heartbeat = {};
-  heartbeat.type=offboard ? MAV_TYPE_ONBOARD_CONTROLLER : MAV_TYPE_GCS;
+  heartbeat.type=(offboard || heartbeat_as_onboard_controller) ?
+    MAV_TYPE_ONBOARD_CONTROLLER : MAV_TYPE_GCS;
   heartbeat.autopilot=MAV_AUTOPILOT_INVALID;
-  heartbeat.base_mode=MAV_MODE_FLAG_MANUAL_INPUT_ENABLED;
+  heartbeat.base_mode=(telemetry_only || flight_commands_only) ?
+    0 : MAV_MODE_FLAG_MANUAL_INPUT_ENABLED;
   heartbeat.custom_mode=0;
   heartbeat.system_status=MAV_STATE_ACTIVE;
   heartbeat.mavlink_version=3;
@@ -538,28 +590,44 @@ void mav_send_heartbeat(void){
   mavlink_send_msg(mav_chan, &msg_heartbeat);
 }
 
+uint8_t target_system_id(){
+  return imu_target_system!=0 ? imu_target_system :
+    static_cast<uint8_t>(fcu_target_system_id);
+}
+
+uint8_t target_component_id(){
+  return imu_target_component!=0 ? imu_target_component :
+    static_cast<uint8_t>(fcu_target_component_id);
+}
+
 //解锁
 void mav_send_arm(void){
-  mavlink_set_mode_t setmode;
+  mavlink_set_mode_t setmode = {};
   mavlink_message_t msg_setmode;
+  setmode.target_system=target_system_id();
   setmode.base_mode=MAV_MODE_AUTO_ARMED;
+  setmode.custom_mode=0;
   mavlink_msg_set_mode_encode(mavlink_system.sysid, mavlink_system.compid, &msg_setmode, &setmode);
   mavlink_send_msg(mav_chan, &msg_setmode);
 }
 
 //锁定
 void mav_send_disarm(void){
-  mavlink_set_mode_t setmode;
+  mavlink_set_mode_t setmode = {};
   mavlink_message_t msg_setmode;
+  setmode.target_system=target_system_id();
   setmode.base_mode=MAV_MODE_AUTO_DISARMED;
+  setmode.custom_mode=0;
   mavlink_msg_set_mode_encode(mavlink_system.sysid, mavlink_system.compid, &msg_setmode, &setmode);
   mavlink_send_msg(mav_chan, &msg_setmode);
 }
 
 //起飞
 void mav_send_takeoff(void){
-  mavlink_command_long_t command_long;
+  mavlink_command_long_t command_long = {};
   mavlink_message_t msg_command_long;
+  command_long.target_system=target_system_id();
+  command_long.target_component=target_component_id();
   command_long.command=MAV_CMD_NAV_TAKEOFF;
   mavlink_msg_command_long_encode(mavlink_system.sysid, mavlink_system.compid, &msg_command_long, &command_long);
   mavlink_send_msg(mav_chan, &msg_command_long);
@@ -567,8 +635,10 @@ void mav_send_takeoff(void){
 
 //降落
 void mav_send_land(void){
-  mavlink_command_long_t command_long;
+  mavlink_command_long_t command_long = {};
   mavlink_message_t msg_command_long;
+  command_long.target_system=target_system_id();
+  command_long.target_component=target_component_id();
   command_long.command=MAV_CMD_NAV_LAND;
   mavlink_msg_command_long_encode(mavlink_system.sysid, mavlink_system.compid, &msg_command_long, &command_long);
   mavlink_send_msg(mav_chan, &msg_command_long);
@@ -577,11 +647,118 @@ void mav_send_land(void){
 //追踪
 void mav_send_follow(float mode){
 	mavlink_message_t msg_command_long;
-	mavlink_command_long_t command_long;
+	mavlink_command_long_t command_long = {};
+	command_long.target_system=target_system_id();
+	command_long.target_component=target_component_id();
 	command_long.command=MAV_CMD_DO_FOLLOW;
 	command_long.param1=mode;
 	mavlink_msg_command_long_encode(mavlink_system.sysid, mavlink_system.compid, &msg_command_long, &command_long);
 	mavlink_send_msg(mav_chan, &msg_command_long);
+}
+
+bool flight_control_link_ready(std::string& reason){
+  if(mav_chan!=MAVLINK_COMM_0 || !ser.isOpen()){
+    reason="flight-controller serial link is closed";
+    return false;
+  }
+  const double age=ros::WallTime::now().toSec()-last_fcu_heartbeat_wall;
+  if(last_fcu_heartbeat_wall<=0.0 || age<0.0 || age>3.0){
+    reason="no recent heartbeat from the configured flight controller";
+    return false;
+  }
+  return true;
+}
+
+bool arm_service_handler(std_srvs::Trigger::Request&, std_srvs::Trigger::Response& response){
+  if(!flight_control_link_ready(response.message)) return true;
+  mav_send_arm();
+  last_arm_request_wall=ros::WallTime::now().toSec();
+  response.success=true;
+  response.message="arm frame queued; flight-controller armed state is not confirmed";
+  ROS_WARN("Operator requested FCU arm through the Pi serial link");
+  return true;
+}
+
+bool takeoff_service_handler(std_srvs::Trigger::Request&, std_srvs::Trigger::Response& response){
+  if(!flight_control_link_ready(response.message)) return true;
+  const double age=ros::WallTime::now().toSec()-last_arm_request_wall;
+  if(last_arm_request_wall<=0.0 || age<0.0 || age>30.0){
+    response.message="takeoff requires an arm request through this service within 30 seconds";
+    return true;
+  }
+  if(square_control_enabled){
+    const double pose_age=ros::WallTime::now().toSec()-last_fcu_pose_wall;
+    if(last_fcu_pose_wall<=0.0 || pose_age<0.0 || pose_age>0.5){
+      response.message="square takeoff requires a fresh FCU position";
+      return true;
+    }
+    square_origin_x=odom_pub.pose.pose.position.x;
+    square_origin_y=odom_pub.pose.pose.position.y;
+    square_takeoff_yaw=pose.yaw;
+  }
+  if(square_control_enabled) square_landing_gate.begin_takeoff(ros::WallTime::now().toSec());
+  mav_send_takeoff();
+  last_arm_request_wall=0.0;
+  if(square_control_enabled){
+    square_session_active=true;
+    square_targets_started=false;
+    square_last_target_wall=ros::WallTime::now().toSec();
+  }
+  response.success=true;
+  response.message="takeoff frame queued; flight-controller acceptance is not confirmed";
+  ROS_WARN("Operator requested FCU takeoff through the Pi serial link");
+  return true;
+}
+
+void dispatch_square_land_if_ready(){
+  if(mav_chan==MAVLINK_COMM_0 && ser.isOpen() &&
+     square_landing_gate.consume(ros::WallTime::now().toSec())){
+    mav_send_land();
+    ROS_WARN("Single FCU NAV_LAND queued after autonomous flight state; no automatic resend");
+  }
+}
+
+void request_square_land(){
+  square_session_active=false;
+  last_arm_request_wall=0.0;
+  square_landing_gate.request();
+  dispatch_square_land_if_ready();
+}
+
+bool land_service_handler(std_srvs::Trigger::Request&, std_srvs::Trigger::Response& response){
+  if(mav_chan!=MAVLINK_COMM_0 || !ser.isOpen()){
+    response.message="flight-controller serial link is closed";
+    return true;
+  }
+  if(square_control_enabled){
+    request_square_land();
+  }else{
+    mav_send_land();
+  }
+  square_session_active=false;
+  last_arm_request_wall=0.0;
+  response.success=true;
+  response.message=square_control_enabled ?
+    (square_landing_gate.sent() ? "land queued once; observing touchdown; duplicate requests do not resend" :
+                                "land pending autonomous flight state; no frame sent yet") :
+    "land frame queued; flight-controller acceptance is not confirmed";
+  ROS_WARN("Operator requested FCU land through the Pi serial link");
+  return true;
+}
+
+bool disarm_service_handler(std_srvs::Trigger::Request&, std_srvs::Trigger::Response& response){
+  if(mav_chan!=MAVLINK_COMM_0 || !ser.isOpen()){
+    response.message="flight-controller serial link is closed";
+    return true;
+  }
+  mav_send_disarm();
+  square_landing_gate.clear();
+  square_session_active=false;
+  last_arm_request_wall=0.0;
+  response.success=true;
+  response.message="disarm frame queued; flight-controller acceptance is not confirmed";
+  ROS_WARN("Operator requested FCU disarm through the Pi serial link");
+  return true;
 }
 
 //设置目标。注意：这里输入的目标都是全局坐标系下的目标值
@@ -611,6 +788,8 @@ void mav_send_target(float target_pos_x, float target_pos_y, float target_pos_z,
     path_target.poses.push_back(odom_target);
     path_target_pub.publish(path_target);
   }
+  set_position_target_local_ned.target_system=target_system_id();
+  set_position_target_local_ned.target_component=target_component_id();
   set_position_target_local_ned.x=target_pos_x;
   set_position_target_local_ned.y=target_pos_y;
   set_position_target_local_ned.z=target_pos_z;
@@ -626,9 +805,46 @@ void mav_send_target(float target_pos_x, float target_pos_y, float target_pos_z,
   mavlink_send_msg(mav_chan, &msg_position_target_local_ned);
 }
 
+void squareTargetHandler(const geometry_msgs::PointStamped::ConstPtr& target){
+  if(!square_control_enabled || !square_session_active) return;
+  if(ros::Time::now().toSec()<time_start+5.0){
+    ROS_WARN_THROTTLE(1.0, "Square target withheld during bridge startup guard");
+    return;
+  }
+  std::string reason;
+  if(!flight_control_link_ready(reason)){
+    ROS_ERROR_THROTTLE(1.0, "Square target withheld: %s", reason.c_str());
+    return;
+  }
+  const double now=ros::WallTime::now().toSec();
+  const double pose_age=now-last_fcu_pose_wall;
+  if(last_fcu_pose_wall<=0.0 || pose_age<0.0 || pose_age>0.5){
+    ROS_ERROR_THROTTLE(1.0, "Square target withheld: stale FCU position");
+    return;
+  }
+  const double x=target->point.x, y=target->point.y, z=target->point.z;
+  const double message_age=(ros::Time::now()-target->header.stamp).toSec();
+  if(target->header.frame_id!="map" || !std::isfinite(x) ||
+     !std::isfinite(y) || !std::isfinite(z) || z<0.7 || z>1.3 ||
+     target->header.stamp.isZero() || message_age<0.0 || message_age>0.5 ||
+      std::hypot(x-square_origin_x, y-square_origin_y)>square_max_radius){
+    ROS_ERROR_THROTTLE(1.0, "Square target withheld: invalid frame or route bounds");
+    return;
+  }
+  // ROS map Y is the negative of the controller's Y in odom_global_001.
+  mav_send_target(static_cast<float>(x), static_cast<float>(-y),
+                  static_cast<float>(z), 0.0f, 0.0f, 0.0f,
+                  0.0f, 0.0f, 0.0f,
+                  static_cast<float>(square_takeoff_yaw), 0.0f);
+  square_last_target_wall=now;
+  square_targets_started=true;
+}
+
 void mav_send_actuator_control(float control1, float control2, float control3, float control4, float control5, float control6, float control7, float control8 ){
-		mavlink_set_actuator_control_target_t set_actuator_control_target;
+		mavlink_set_actuator_control_target_t set_actuator_control_target = {};
 	  mavlink_message_t msg_set_actuator_control_target;
+		set_actuator_control_target.target_system=target_system_id();
+		set_actuator_control_target.target_component=target_component_id();
 	  set_actuator_control_target.controls[0]=control1;
 	  set_actuator_control_target.controls[1]=control2;
 	  set_actuator_control_target.controls[2]=control3;
@@ -681,13 +897,30 @@ void parse_data(void){
 			    static_cast<unsigned int>(heartbeat.custom_mode),
 			    static_cast<unsigned int>(heartbeat.mavlink_version));
 	              const double now=ros::WallTime::now().toSec();
+              if(msg_received.sysid==static_cast<uint8_t>(fcu_target_system_id) &&
+                 msg_received.compid==static_cast<uint8_t>(fcu_target_component_id) &&
+                 heartbeat.autopilot!=MAV_AUTOPILOT_INVALID){
+                last_fcu_heartbeat_wall=now;
+                if(square_control_enabled) square_landing_gate.observe(
+                  now, heartbeat.base_mode, heartbeat.custom_mode, heartbeat.system_status);
+                std_msgs::UInt8 base_mode_message;
+                base_mode_message.data=heartbeat.base_mode;
+                fcu_base_mode_pub.publish(base_mode_message);
+                std_msgs::UInt32 custom_mode_message;
+                custom_mode_message.data=heartbeat.custom_mode;
+                fcu_custom_mode_pub.publish(custom_mode_message);
+                std_msgs::UInt8 system_status_message;
+                system_status_message.data=heartbeat.system_status;
+                fcu_system_status_pub.publish(system_status_message);
+	              }
 	              if(imu_stream_requested && now-imu_request_time>5.0 &&
 	                 (!imu_message_received || now-imu_last_published>5.0)){
 	                imu_stream_requested=false;
 	                legacy_imu_stream_requested=false;
 	              }
-	              if(!imu_stream_requested && msg_received.sysid!=0 &&
-                 msg_received.compid!=0 &&
+	              if(!imu_stream_requested &&
+                 msg_received.sysid==static_cast<uint8_t>(fcu_target_system_id) &&
+                 msg_received.compid==static_cast<uint8_t>(fcu_target_component_id) &&
                  heartbeat.autopilot!=MAV_AUTOPILOT_INVALID &&
 	                 (msg_received.sysid!=mavlink_system.sysid ||
 	                  msg_received.compid!=mavlink_system.compid)){
@@ -712,18 +945,23 @@ void parse_data(void){
 	                legacy_imu_stream_requested=request_legacy_imu_stream(
 	                  static_cast<uint16_t>(std::max(1.0, imu_rate_hz)));
 	              }
-              if((heartbeat.base_mode&MAV_MODE_FLAG_SAFETY_ARMED)==0){
-                armed=false;
-                cmd_pub.data=2001;
-                if(!telemetry_only) command.publish(cmd_pub);
-              }else{
-                if(!armed){
-                  cmd_pub.data=1101;
+              if(heartbeat_armed_state_reliable){
+                if((heartbeat.base_mode&MAV_MODE_FLAG_SAFETY_ARMED)==0){
+                  armed=false;
+                  cmd_pub.data=2001;
+                  if(!telemetry_only) command.publish(cmd_pub);
+                }else{
+                  if(!armed){
+                    cmd_pub.data=1101;
+                    if(!telemetry_only) command.publish(cmd_pub);
+                  }
+                  armed=true;
+                  cmd_pub.data=2002;
                   if(!telemetry_only) command.publish(cmd_pub);
                 }
-                armed=true;
-                cmd_pub.data=2002;
-                if(!telemetry_only) command.publish(cmd_pub);
+              }else{
+                ROS_WARN_ONCE("FCU heartbeat armed flag is configured as unreliable; "
+                  "arming state will not be inferred from base_mode");
               }
 						  printf("001 Received heartbeat time: %fs, voltage:%fV, current:%fA, sat:%d, gnss:%d\n", ros::Time::now().toSec()-time_start, (double)batt.voltages[1]/1000, (double)batt.current_battery/100, position.hdg&0xFF, position.hdg>>12);
 							mav_send_heartbeat();
@@ -766,7 +1004,7 @@ void parse_data(void){
               battery.publish(batt_pub);
 							break;
             case MAVLINK_MSG_ID_COMMAND_LONG:
-              if(telemetry_only) break;
+              if(telemetry_only || flight_commands_only) break;
               mavlink_msg_command_long_decode(&msg_received, &cmd_long);
               switch(cmd_long.command){
                 case MAV_CMD_DO_FOLLOW:
@@ -859,7 +1097,7 @@ void parse_data(void){
               break;
 
             case MAVLINK_MSG_ID_SET_GPS_GLOBAL_ORIGIN:
-              if(telemetry_only) break;
+              if(telemetry_only || flight_commands_only) break;
               mavlink_msg_set_gps_global_origin_decode(&msg_received, &set_gps_global_origin);
               if(set_gps_global_origin.latitude==gps_global_origin.latitude&&
                  set_gps_global_origin.longitude==gps_global_origin.longitude&&
@@ -903,7 +1141,8 @@ void parse_data(void){
 							odom_pub.pose.pose.orientation.z=quaternion_odom[3];
 							odom_pub.pose.pose.position.x=pose.x*0.01;
 							odom_pub.pose.pose.position.y=-pose.y*0.01;
-							odom_pub.pose.pose.position.z=pose.z*0.01;
+              odom_pub.pose.pose.position.z=pose.z*0.01;
+              last_fcu_pose_wall=ros::WallTime::now().toSec();
               odom_pub.twist.twist.linear.x=position.vx*0.01;
               odom_pub.twist.twist.linear.y=-position.vy*0.01;
               odom_pub.twist.twist.linear.z=position.vz*0.01;
@@ -936,7 +1175,7 @@ void parse_data(void){
 							break;
 
             case MAVLINK_MSG_ID_SET_POSITION_TARGET_LOCAL_NED://仅机载电脑接收该数据包
-              if(telemetry_only) break;
+              if(telemetry_only || flight_commands_only) break;
               mavlink_msg_set_position_target_local_ned_decode(&msg_received, &set_position_target);
               if(set_position_target.coordinate_frame==MAV_FRAME_MISSION){//设置自主飞行的goal point,把前右上坐标转换为前左上
                 goal_pub.header.frame_id = "map";
@@ -1132,42 +1371,94 @@ int main(int argc, char **argv) {
   nh.param("set_goal", set_goal, false);
   nh.param("simple_target", simple_target, true);
   nh.param("telemetry_only", telemetry_only, false);
+  nh.param("flight_commands_only", flight_commands_only, false);
+  nh.param("square_control_enabled", square_control_enabled, false);
+  nh.param("square_max_radius", square_max_radius, 6.8);
+  nh.param("heartbeat_as_onboard_controller", heartbeat_as_onboard_controller, false);
+  nh.param("mavlink_system_id", mavlink_system_id, 254);
+  nh.param("fcu_target_system_id", fcu_target_system_id, 1);
+  nh.param("fcu_target_component_id", fcu_target_component_id, 1);
+  nh.param("heartbeat_armed_state_reliable", heartbeat_armed_state_reliable, true);
+  nh.param("vendor_legacy_command_ack", vendor_legacy_command_ack, false);
   nh.param("imu_rate_hz", imu_rate_hz, 50.0);
   nh.param("scaled_imu_accel_scale", scaled_imu_accel_scale, 0.001);
   nh.param("imu_frame_id", imu_frame_id, string("imu_link"));
   nh.param("imu_orientation_timeout", imu_orientation_timeout, 1.0);
   nh.param("use_vision_attitude", use_vision_attitude, false);
   if((channel!=0 && channel!=1) || bandrate<=0 ||
+     mavlink_system_id<1 || mavlink_system_id>255 ||
+     fcu_target_system_id<1 || fcu_target_system_id>255 ||
+     fcu_target_component_id<1 || fcu_target_component_id>255 ||
      !std::isfinite(imu_rate_hz) || imu_rate_hz<1.0 || imu_rate_hz>1000.0 ||
      !std::isfinite(scaled_imu_accel_scale) || scaled_imu_accel_scale<=0.0 ||
-     !std::isfinite(imu_orientation_timeout) || imu_orientation_timeout<=0.0 || imu_frame_id.empty()){
-    ROS_FATAL("Invalid serial/IMU parameters: channel must be 0/1, baud positive, rate 1..1000 Hz, scale/timeout positive, frame nonempty");
+     !std::isfinite(imu_orientation_timeout) || imu_orientation_timeout<=0.0 || imu_frame_id.empty() ||
+     !std::isfinite(square_max_radius) || square_max_radius<=0.0){
+    ROS_FATAL("Invalid serial/IMU parameters: channel must be 0/1, baud positive, "
+      "sender/target ids 1..255, rate 1..1000 Hz, scale/timeout positive, frame nonempty");
     return 1;
   }
-  if(telemetry_only){ offboard=false; set_goal=false; }
+  if(telemetry_only){
+    offboard=false;
+    set_goal=false;
+    if(mavlink_system_id==254){
+      ROS_WARN("telemetry_only overrides MAVLink sysid 254 with 253 to avoid vendor force-autonomy behavior");
+      mavlink_system_id=253;
+    }
+  }
+  if(flight_commands_only){
+    if(telemetry_only || channel!=0 || mavlink_system_id==254){
+      ROS_FATAL("flight_commands_only requires serial, telemetry_only=false, and sender sysid other than 254");
+      return 1;
+    }
+    offboard=false;
+    set_goal=false;
+    heartbeat_armed_state_reliable=false;
+  }
+  if(square_control_enabled && !flight_commands_only){
+    ROS_FATAL("square_control_enabled requires flight_commands_only");
+    return 1;
+  }
   nh.param("odom_init_x", odom_init_x, float(0.0));
   nh.param("odom_init_y", odom_init_y, float(0.0));
   nh.param("odom_init_z", odom_init_z, float(0.0));
   nh.param("log_all_mavlink_msgids", log_all_mavlink_msgids, false);
   nh.param("log_mavlink_tx", log_mavlink_tx, false);
   mav_chan=(mavlink_channel_t)channel;
-  ROS_INFO("FCU transport=%s telemetry_only=%s requested_imu_rate=%.1f Hz",
-    channel==0 ? "serial" : "TCP", telemetry_only ? "true" : "false", imu_rate_hz);
-  mavlink_system.sysid=254;//强制飞控进入自主模式
+  ROS_INFO("FCU transport=%s telemetry_only=%s flight_commands_only=%s requested_imu_rate=%.1f Hz",
+    channel==0 ? "serial" : "TCP", telemetry_only ? "true" : "false",
+    flight_commands_only ? "true" : "false", imu_rate_hz);
+  mavlink_system.sysid=static_cast<uint8_t>(mavlink_system_id);
   mavlink_system.compid=MAV_COMP_ID_MISSIONPLANNER;
-  ROS_INFO("MAVLink heartbeat identity: type=%s (%u), offboard_control=%s",
-    offboard ? "ONBOARD_CONTROLLER" : "GCS",
-    static_cast<unsigned int>(offboard ? MAV_TYPE_ONBOARD_CONTROLLER : MAV_TYPE_GCS),
-    offboard ? "true" : "false");
+  const bool onboard_heartbeat=offboard || heartbeat_as_onboard_controller;
+  ROS_INFO("MAVLink heartbeat identity: sysid=%u type=%s (%u), offboard_control=%s, "
+    "target=%d/%d, heartbeat_armed_state_reliable=%s",
+    static_cast<unsigned int>(mavlink_system.sysid),
+    onboard_heartbeat ? "ONBOARD_CONTROLLER" : "GCS",
+    static_cast<unsigned int>(onboard_heartbeat ? MAV_TYPE_ONBOARD_CONTROLLER : MAV_TYPE_GCS),
+    offboard ? "true" : "false", fcu_target_system_id, fcu_target_component_id,
+    heartbeat_armed_state_reliable ? "true" : "false");
 
   ros::Rate loop_rate(200);
   gnss_global = nh.advertise<sensor_msgs::NavSatFix>("gnss_global_001",100);
   battery = nh.advertise<sensor_msgs::BatteryState>("battery_state", 10);
+  fcu_base_mode_pub = nh.advertise<std_msgs::UInt8>("fcu_base_mode", 10);
+  fcu_custom_mode_pub = nh.advertise<std_msgs::UInt32>("fcu_custom_mode", 10);
+  fcu_system_status_pub = nh.advertise<std_msgs::UInt8>("fcu_system_status", 10);
   imu_global = nh.advertise<sensor_msgs::Imu>("imu_global_001",100);
   odom_global = nh.advertise<nav_msgs::Odometry>("odom_global_001",100);
   path_global = nh.advertise<nav_msgs::Path>("path_global_001", 100);
   goal=nh.advertise<geometry_msgs::PoseStamped>("goal_001", 100);
-  if(!telemetry_only){
+  if(flight_commands_only){
+    arm_service=nh.advertiseService("arm", arm_service_handler);
+    takeoff_service=nh.advertiseService("takeoff", takeoff_service_handler);
+    land_service=nh.advertiseService("land", land_service_handler);
+    disarm_service=nh.advertiseService("disarm", disarm_service_handler);
+    if(square_control_enabled){
+      square_target_sub=nh.subscribe<geometry_msgs::PointStamped>(
+        "square_target", 10, squareTargetHandler,
+        ros::TransportHints().tcpNoDelay());
+    }
+  }else if(!telemetry_only){
     gnss_origin=nh.subscribe<sensor_msgs::NavSatFix>("gnss_origin",100, originHandler, ros::TransportHints().tcpNoDelay());
     gnss_001=nh.subscribe<sensor_msgs::NavSatFix>("gnss_global_001", 100, gnssHandler, ros::TransportHints().tcpNoDelay());
     odom=nh.subscribe<nav_msgs::Odometry>("odometry_001", 100, odomHandler, ros::TransportHints().tcpNoDelay());
@@ -1236,6 +1527,16 @@ int main(int argc, char **argv) {
   int n=0;
   while (ros::ok()) {
     ros::spinOnce();
+		if(square_session_active){
+		  const double elapsed=ros::WallTime::now().toSec()-square_last_target_wall;
+		  const double limit=square_targets_started ? 1.5 : 20.0;
+		  if(elapsed>limit){
+		    ROS_ERROR("Square target watchdog expired; requesting FCU land");
+		    request_square_land();
+		    square_session_active=false;
+		  }
+		}
+    if(square_control_enabled) dispatch_square_land_if_ready();
 		if(mav_chan==MAVLINK_COMM_0){
       if(!ser.isOpen() && !open_serial_link()){
         loop_rate.sleep();

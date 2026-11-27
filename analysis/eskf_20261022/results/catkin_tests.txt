@@ -1,0 +1,88 @@
+-- Using CATKIN_DEVEL_PREFIX: /validation/catkin_build/devel
+-- Using CMAKE_PREFIX_PATH: /opt/ros_ws_gnss/devel;/opt/ros/noetic
+-- This workspace overlays: /opt/ros_ws_gnss/devel;/opt/ros/noetic
+-- Found PythonInterp: /usr/bin/python3 (found suitable version "3.8.10", minimum required is "3") 
+-- Using PYTHON_EXECUTABLE: /usr/bin/python3
+-- Using Debian Python package layout
+-- Using empy: /usr/lib/python3/dist-packages/em.py
+-- Using CATKIN_ENABLE_TESTING: ON
+-- Call enable_testing()
+-- Using CATKIN_TEST_RESULTS_DIR: /validation/catkin_build/build/test_results
+-- Forcing gtest/gmock from source, though one was otherwise available.
+-- Found gtest sources under '/usr/src/googletest': gtests will be built
+-- Found gmock sources under '/usr/src/googletest': gmock will be built
+-- Found PythonInterp: /usr/bin/python3 (found version "3.8.10") 
+-- Using Python nosetests: /usr/bin/nosetests3
+-- catkin 0.8.12
+-- BUILD_SHARED_LIBS is on
+-- BUILD_SHARED_LIBS is on
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- ~~  traversing 1 packages in topological order:
+-- ~~  - gnss_filter
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- +++ processing catkin package: 'gnss_filter'
+-- ==> add_subdirectory(gnss_filter)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Installing devel-space wrapper /validation/catkin_build/src/gnss_filter/scripts/check_ekf_live.py to /validation/catkin_build/devel/lib/gnss_filter
+-- Installing devel-space wrapper /validation/catkin_build/src/gnss_filter/scripts/evaluate_inertial_eskf.py to /validation/catkin_build/devel/lib/gnss_filter
+-- Installing devel-space wrapper /validation/catkin_build/src/gnss_filter/scripts/gnss_filter_node.py to /validation/catkin_build/devel/lib/gnss_filter
+-- Installing devel-space wrapper /validation/catkin_build/src/gnss_filter/scripts/imu_position_ekf_node.py to /validation/catkin_build/devel/lib/gnss_filter
+-- Installing devel-space wrapper /validation/catkin_build/src/gnss_filter/scripts/imu_position_eskf_node.py to /validation/catkin_build/devel/lib/gnss_filter
+-- Installing devel-space wrapper /validation/catkin_build/src/gnss_filter/scripts/offline_imu_position_ekf.py to /validation/catkin_build/devel/lib/gnss_filter
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /validation/catkin_build/build
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.016s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.083s
+
+OK
+-- run_tests.py: execute commands
+  "/usr/bin/cmake" -E make_directory /validation/catkin_build/build/test_results/gnss_filter
+  /usr/bin/nosetests3 -P --process-timeout=60 /validation/catkin_build/src/gnss_filter/test/test_imu_position_ekf.py --with-xunit --xunit-file=/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_imu_position_ekf.py.xml
+-- run_tests.py: verify result "/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_imu_position_ekf.py.xml"
+Built target run_tests_gnss_filter_nosetests_test.test_imu_position_ekf.py
+-- run_tests.py: execute commands
+  "/usr/bin/cmake" -E make_directory /validation/catkin_build/build/test_results/gnss_filter
+  /usr/bin/nosetests3 -P --process-timeout=60 /validation/catkin_build/src/gnss_filter/test/test_offline_imu_position_ekf.py --with-xunit --xunit-file=/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_offline_imu_position_ekf.py.xml
+-- run_tests.py: verify result "/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_offline_imu_position_ekf.py.xml"
+-- run_tests.py: execute commands
+  "/usr/bin/cmake" -E make_directory /validation/catkin_build/build/test_results/gnss_filter
+  /usr/bin/nosetests3 -P --process-timeout=60 /validation/catkin_build/src/gnss_filter/test/test_check_ekf_live.py --with-xunit --xunit-file=/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_check_ekf_live.py.xml
+-- run_tests.py: verify result "/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_check_ekf_live.py.xml"
+Built target run_tests_gnss_filter_nosetests_test.test_offline_imu_position_ekf.py
+Built target run_tests_gnss_filter_nosetests_test.test_check_ekf_live.py
+................
+----------------------------------------------------------------------
+Ran 16 tests in 1.052s
+
+OK
+-- run_tests.py: execute commands
+  "/usr/bin/cmake" -E make_directory /validation/catkin_build/build/test_results/gnss_filter
+  /usr/bin/nosetests3 -P --process-timeout=60 /validation/catkin_build/src/gnss_filter/test/test_inertial_eskf.py --with-xunit --xunit-file=/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_inertial_eskf.py.xml
+-- run_tests.py: verify result "/validation/catkin_build/build/test_results/gnss_filter/nosetests-test.test_inertial_eskf.py.xml"
+Built target run_tests_gnss_filter_nosetests_test.test_inertial_eskf.py
+Built target run_tests_gnss_filter_nosetests
+Built target run_tests_gnss_filter
+Base path: /validation/catkin_build
+Source space: /validation/catkin_build/src
+Build space: /validation/catkin_build/build
+Devel space: /validation/catkin_build/devel
+Install space: /validation/catkin_build/install
+####
+#### Running command: "make cmake_check_build_system" in "/validation/catkin_build/build"
+####
+####
+#### Running command: "make run_tests_gnss_filter -j4 -l4" in "/validation/catkin_build/build"
+####
+Summary: 28 tests, 0 errors, 0 failures, 0 skipped

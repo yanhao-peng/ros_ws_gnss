@@ -1,5 +1,35 @@
 # GNSS position filtering and offline IMU fusion
 
+## Nonlinear inertial ESKF
+
+`imu_position_eskf_node.py` jointly estimates position, velocity, attitude,
+body-frame accelerometer bias and gyro bias. Its quaternion nominal model is
+nonlinear, with a 15-dimensional local error covariance, analytic prediction
+Jacobians and multiplicative attitude correction. It publishes the estimated
+orientation as well as position and velocity on `/odom_global_eskf`.
+
+With an existing telemetry bridge and ROS master, run:
+
+```bash
+roslaunch gnss_filter imu_position_eskf.launch
+rosrun gnss_filter check_ekf_live.py --duration 45 \
+  --odom-topic /odom_global_eskf --status-topic /imu_position_eskf/status
+```
+
+The first continuous 30 seconds must be stationary. Motion or IMU gaps restart
+the calibration window. Upstream attitude is used for calibration and
+initialization; subsequent attitude prediction uses the gyro. Delayed local
+positions are corrected at their timestamps with bounded IMU replay.
+Odometry twist is expressed in its body `child_frame_id`; world velocity is
+also provided in the status JSON. Static position alone does not constrain
+absolute heading.
+
+See [model and parameters](../../docs/imu_position_eskf.md) and the
+[2026-10-22 Pi validation](../../analysis/eskf_20261022/report.md).
+The original nine-state node below remains a comparison baseline; given
+external attitude, its state and observation models are affine/linear even
+though its historical filename contains `ekf`.
+
 `gnss_filter_node.py` is the existing runtime position filter. It rejects
 position steps whose implied speed exceeds `~max_speed`, publishes the held
 valid position on `/odom_global_filtered`, and publishes a causal moving

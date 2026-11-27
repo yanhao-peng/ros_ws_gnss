@@ -1,0 +1,17 @@
+{
+  "route": "deterministic editable SVG schematic",
+  "svg_audit": "PASS, 183 mm wide, minimum text 5 pt",
+  "pdf_glyph_audit": "PASS, 88 text runs, minimum 5 pt, no warnings",
+  "pdf_collision_audit": "PASS, 52 text boxes, 33 stroked paths, 0 FAIL, 0 WARN",
+  "visual_review": "Final SVG and PDF renders inspected, all labels and math glyphs readable, no overlap or missing glyphs",
+  "raster_pixels": [
+    4323,
+    4034
+  ],
+  "raster_dpi": [
+    599.9988,
+    599.9988
+  ],
+  "multi_panel_alignment": "Not applicable; single method schematic without quantitative comparison panels",
+  "plotting_source_validator": "Not applicable to hand-built SVG; Matplotlib rcParams checks do not describe this live-text SVG/ReportLab export. SVG live text, per-glyph font coverage, and PDF font embedding checked directly."
+}

@@ -1,0 +1,15 @@
+<launch>
+  <arg name="landing_voltage" default="5.1" />
+  <arg name="takeoff_height" default="1.0" />
+  <arg name="record_directory" default="/experiments" />
+  <arg name="acceleration_model_density" default="0.3" />
+  <include file="$(find gnss_filter)/launch/imu_position_eskf.launch">
+    <arg name="acceleration_model_density" value="$(arg acceleration_model_density)" />
+  </include>
+  <node pkg="gnss_filter" type="eskf_position_control_node.py"
+        name="eskf_position_control" output="screen" required="true">
+    <param name="landing_voltage" value="$(arg landing_voltage)" />
+    <param name="takeoff_height" value="$(arg takeoff_height)" />
+    <param name="record_directory" value="$(arg record_directory)" />
+  </node>
+</launch>

@@ -6,6 +6,18 @@
     <!-- Mcontroller-v7 uses mm/s^2; standard MAVLink mG uses 0.00980665. -->
     <arg name="scaled_imu_accel_scale" default="0.001" />
     <arg name="log_all_mavlink_msgids" default="false" />
+    <!-- Mcontroller emits SCALED_IMU to a GPIO UART only after an onboard-controller heartbeat. -->
+    <arg name="heartbeat_as_onboard_controller" default="true" />
+    <!-- Avoid the vendor firmware's special force-autonomy behavior for sysid 254. -->
+    <arg name="mavlink_system_id" default="253" />
+    <arg name="fcu_target_system_id" default="1" />
+    <arg name="fcu_target_component_id" default="1" />
+    <!-- This Mcontroller does not expose its motor state in HEARTBEAT.base_mode. -->
+    <arg name="heartbeat_armed_state_reliable" default="false" />
+    <arg name="vendor_legacy_command_ack" default="false" />
+    <arg name="telemetry_only" default="true" />
+    <arg name="flight_commands_only" default="false" />
+    <arg name="square_control_enabled" default="false" />
     <!-- This Mcontroller sends roll/pitch/yaw in message 101 at about 10 Hz. -->
     <arg name="use_vision_attitude" default="true" />
     <node pkg="fcu_core" type="fcu_bridge_001" name="fcu_bridge_001" output="screen">
@@ -16,8 +28,16 @@
         <param name="channel" value="0" />
         <param name="USB_PORT" value="$(arg serial_port)" type="str" />
         <param name="BANDRATE" value="$(arg baud)" />
-        <param name="telemetry_only" value="true" />
+        <param name="telemetry_only" value="$(arg telemetry_only)" type="bool" />
+        <param name="flight_commands_only" value="$(arg flight_commands_only)" type="bool" />
+        <param name="square_control_enabled" value="$(arg square_control_enabled)" type="bool" />
         <param name="offboard" value="false" />
+        <param name="heartbeat_as_onboard_controller" value="$(arg heartbeat_as_onboard_controller)" type="bool" />
+        <param name="mavlink_system_id" value="$(arg mavlink_system_id)" type="int" />
+        <param name="fcu_target_system_id" value="$(arg fcu_target_system_id)" type="int" />
+        <param name="fcu_target_component_id" value="$(arg fcu_target_component_id)" type="int" />
+        <param name="heartbeat_armed_state_reliable" value="$(arg heartbeat_armed_state_reliable)" type="bool" />
+        <param name="vendor_legacy_command_ack" value="$(arg vendor_legacy_command_ack)" type="bool" />
         <param name="use_uwb" value="false" />
         <param name="set_goal" value="false" />
         <param name="imu_rate_hz" value="$(arg imu_rate_hz)" type="double" />

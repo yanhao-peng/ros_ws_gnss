@@ -1,0 +1,10 @@
+# Opt-in only. Do not enable for unattended operation or routine telemetry.
+services:
+  fcu:
+    command:
+      - roslaunch
+      - fcu_core
+      - fcu_pi_uart_square.launch
+      - serial_port:=/dev/serial0
+      - baud:=460800
+      - imu_rate_hz:=200.0

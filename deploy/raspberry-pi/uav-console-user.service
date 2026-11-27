@@ -1,0 +1,15 @@
+[Unit]
+Description=UAV Web Console with ESKF control
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/uav-web-console/backend
+EnvironmentFile=/home/pi/ros_ws_gnss/deploy/raspberry-pi/uav-console-eskf.env
+ExecStartPre=/bin/bash -c 'for i in {1..120}; do (echo > /dev/tcp/127.0.0.1/11311) >/dev/null 2>&1 && exit 0; sleep 2; done; exit 1'
+ExecStart=/bin/bash /home/pi/uav-web-console/backend/deploy/run_ros.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

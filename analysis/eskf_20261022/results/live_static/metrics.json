@@ -1,0 +1,55 @@
+{
+  "analysis_start_seconds": 35.0,
+  "bag_sha256": "740f036df9798cf883058453ec11a5ddff9d0b3ef02ff9a580849a5ffb531b0f",
+  "duration_seconds": 99.7949960231781,
+  "estimators": {
+    "eskf": {
+      "accepted_positions": 699,
+      "calibration_restarts": 0,
+      "horizontal_rms_about_mean_m": 0.04613925718291488,
+      "mode": "running",
+      "output_rate_hz": 200.01432879767142,
+      "outputs": 13959,
+      "processing_seconds": 11.551025329000026,
+      "rejected_positions": 0,
+      "resets": 0,
+      "velocity_rms_mps": 0.004641947711117744,
+      "vertical_std_m": 0.0017069878015690033
+    },
+    "legacy_kf": {
+      "accepted_positions": 698,
+      "calibration_restarts": 0,
+      "horizontal_rms_about_mean_m": 0.04690381777547094,
+      "mode": "running",
+      "output_rate_hz": 200.01432879767142,
+      "outputs": 13959,
+      "processing_seconds": 1.3967800670000088,
+      "rejected_positions": 0,
+      "resets": 0,
+      "velocity_rms_mps": 0.01652262927949615,
+      "vertical_std_m": 0.0017127873863575606
+    }
+  },
+  "held_out_prediction": {
+    "1.0": {
+      "duration_seconds": 1.0,
+      "eskf_horizontal_rmse_m": 0.0026172400859929366,
+      "legacy_kf_horizontal_rmse_m": 0.014977884141399746,
+      "reference": "held_out_local_positions",
+      "start_seconds": 50.0
+    },
+    "2.0": {
+      "duration_seconds": 2.0,
+      "eskf_horizontal_rmse_m": 0.0018696726451632834,
+      "legacy_kf_horizontal_rmse_m": 0.02548285616678656,
+      "reference": "held_out_local_positions",
+      "start_seconds": 65.0
+    }
+  },
+  "limitations": "Static spread is repeatability. Held-out local-position RMSE is a prediction proxy, not surveyed absolute accuracy.",
+  "raw_position": {
+    "horizontal_rms_about_mean_m": 0.04605026689998684,
+    "vertical_std_m": 0.0029207068390256514
+  },
+  "source": "/validation/eskf_static_20261022.bag"
+}

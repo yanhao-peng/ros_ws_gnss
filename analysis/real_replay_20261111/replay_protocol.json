@@ -1,0 +1,77 @@
+{
+  "selection": {
+    "legacy": "legacy_default",
+    "eskf": "eskf_matched",
+    "objective": "equal-weight full-window horizontal RMSE + 10m * missing-output fraction",
+    "development_seeds": [
+      2026111200,
+      2026111201,
+      2026111202
+    ],
+    "development_scores": {
+      "legacy_default": 0.07123658125927278,
+      "legacy_matched": 0.08458568529469135,
+      "eskf_default": 0.02408516748714329,
+      "eskf_matched": 0.01978596655026273,
+      "eskf_tracking": 0.02509873207966749
+    },
+    "source_sha256": {
+      "scripts\\run_bias_mechanism_experiment.py": "7aa3973a0b7eef4f7df95153103af31cef0df1d8cb427b4162c417d2daa44381",
+      "scripts\\run_simulation_suite.py": "ba8ea7d400d4d98fb5a105bf7bca4cf30b7859dd67c2f3b2ecad2f18acdf3acf",
+      "scripts\\imu_position_ekf_node.py": "ec6ad02e480f54ce35b4282082cfe4dee184cc86585195021559456e64539040",
+      "src\\gnss_filter\\eskf.py": "d252b183dfaa52e0a947f0e078c4e7590099add7d99119369a9ed8c227a44c90",
+      "src\\gnss_filter\\eskf_runtime.py": "40b0533f9fab2aeb1074b3587ebe0935a2d16452f3fe372659f3690c75df43ad"
+    }
+  },
+  "selection_sha256": "5083c976485f4d291e85b46dd16fa78d19e70e661ffe88ff57270c08a8fa8bae",
+  "data_sha256": {
+    "static": "f8feee88e14ffdd8836e6a296c66deeaa31d0d08b41e742a29f4cd619691768c",
+    "flight": "eacf2add63bd5e0f29b55c38428f5886fe8e104816b1c37b23673d36549b6253"
+  },
+  "static_score_s": [
+    35.0,
+    95.0
+  ],
+  "flight_route_s": [
+    12.39646577835083,
+    44.393356800079346
+  ],
+  "windows": {
+    "static": [
+      [
+        50.0,
+        51.0
+      ],
+      [
+        65.0,
+        67.0
+      ]
+    ],
+    "flight": [
+      [
+        14.39646577835083,
+        15.39646577835083
+      ],
+      [
+        22.39397644996643,
+        24.39397644996643
+      ]
+    ]
+  },
+  "flight_initialization": "Common recorded pre-bag calibrated accel/gyro biases, actual upstream attitude, first valid position, zero velocity; no pre-bag trajectory/state/covariance copied.",
+  "shared_flight_calibration": {
+    "calibrated_accelerometer_bias_mps2": [
+      0.2588875547351684,
+      -0.10927650816457453,
+      0.037269520768520734
+    ],
+    "calibrated_gyro_bias_radps": [
+      0.0009626728878520246,
+      0.006918180303282799,
+      1.2997833694384298e-05
+    ]
+  },
+  "flight_first_status_receipt_s": 2.611e-05,
+  "interpolation": "linear between adjacent IMU outputs only; max bracket 0.02 s; no extrapolation",
+  "limitation": "Held-out same-controller local positions are correlated prediction proxies; no independent true position, attitude or gyro-bias reference."
+}

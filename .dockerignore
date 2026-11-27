@@ -1,0 +1,15 @@
+.git
+.codex
+.agents
+analysis
+build
+devel
+install
+logs
+log
+*.bag
+*.bag.active
+__pycache__
+*.pyc
+outdoor_square_trajectory.png
+

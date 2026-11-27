@@ -1,0 +1,49 @@
+{
+  "test_seeds": 20,
+  "development_seeds": [
+    2026111200,
+    2026111201,
+    2026111202
+  ],
+  "test_and_dev_disjoint": true,
+  "estimator_executions": 360,
+  "metric_rows": 1080,
+  "source_hashes_match": true,
+  "source_snapshots_match": true,
+  "paired_inputs_identical": true,
+  "minimum_coverage": 0.9900033322225925,
+  "resets": {
+    "mild_constant/legacy": 0,
+    "mild_constant/eskf": 0,
+    "mild_constant/eskf_fixed_bg": 0,
+    "dynamic_constant/legacy": 0,
+    "dynamic_constant/eskf": 0,
+    "dynamic_constant/eskf_fixed_bg": 0,
+    "dynamic_drift/legacy": 0,
+    "dynamic_drift/eskf": 0,
+    "dynamic_drift/eskf_fixed_bg": 60,
+    "dynamic_drift_drop1/legacy": 0,
+    "dynamic_drift_drop1/eskf": 0,
+    "dynamic_drift_drop1/eskf_fixed_bg": 60,
+    "dynamic_drift_drop2/legacy": 0,
+    "dynamic_drift_drop2/eskf": 0,
+    "dynamic_drift_drop2/eskf_fixed_bg": 60,
+    "reference_attitude_drift/legacy": 0,
+    "reference_attitude_drift/eskf": 0,
+    "reference_attitude_drift/eskf_fixed_bg": 60
+  },
+  "rejections": {
+    "dynamic_drift/eskf_fixed_bg:innovation_or_history": 1958,
+    "dynamic_drift_drop1/eskf_fixed_bg:innovation_or_history": 1950,
+    "dynamic_drift_drop2/eskf_fixed_bg:innovation_or_history": 1596,
+    "reference_attitude_drift/eskf_fixed_bg:innovation_or_history": 1965,
+    "mild_constant/eskf:innovation_or_history": 13,
+    "mild_constant/eskf_fixed_bg:innovation_or_history": 14,
+    "dynamic_constant/eskf:innovation_or_history": 12,
+    "dynamic_constant/eskf_fixed_bg:innovation_or_history": 13,
+    "dynamic_drift/eskf:innovation_or_history": 12,
+    "dynamic_drift_drop1/eskf:innovation_or_history": 12,
+    "dynamic_drift_drop2/eskf:innovation_or_history": 13,
+    "reference_attitude_drift/eskf:innovation_or_history": 12
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "original_bag_hashes_verified": true,
+  "extracted_data_hashes_verified": true,
+  "frozen_estimator_source_hashes_verified": true,
+  "analysis_source_sha256": {
+    "build_report.py": "8ca17704904346e3080f19675e49132c10fcefa6f25a148b1b58f7ef9e920af0",
+    "extract_and_audit.py": "8e89becc936690c9d55064e878bfaef97ae03e71269a6e42efe696d120bc5681",
+    "replay_frozen.py": "a7feb9ffa51646634fdbc268214b5af070ccb15d524c288bccfbe88e55c43e14",
+    "test_replay.py": "90c689610ba117fda72c907f9ea661a47da2b54e5ef87e9ff5202109cd050ca8"
+  },
+  "independent_recordings": 2,
+  "static_recordings": 1,
+  "flight_recordings": 1,
+  "new_flights_performed": 0,
+  "tests_passed": 3
+}

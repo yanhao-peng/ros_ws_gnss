@@ -1,0 +1,16 @@
+{
+  "runs": 20,
+  "rows": 900,
+  "paired_inputs_identical": true,
+  "coverage_all_one": true,
+  "resets_all_zero": true,
+  "rejections": {
+    "spikes/eskf:innovation_or_history": 106,
+    "straight/eskf:innovation_or_history": 6,
+    "turn/eskf:innovation_or_history": 6,
+    "attitude_drift/eskf:innovation_or_history": 6,
+    "dropout_0.5s/eskf:innovation_or_history": 6,
+    "dropout_1s/eskf:innovation_or_history": 7,
+    "dropout_2s/eskf:innovation_or_history": 6
+  }
+}

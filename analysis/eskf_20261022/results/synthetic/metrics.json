@@ -1,0 +1,46 @@
+{
+  "analysis_start_seconds": 35.0,
+  "duration_seconds": 80.0,
+  "estimators": {
+    "eskf": {
+      "accepted_positions": 502,
+      "calibration_restarts": 0,
+      "mode": "running",
+      "output_rate_hz": 199.99999999999997,
+      "outputs": 10000,
+      "processing_seconds": 8.575150882000003,
+      "rejected_positions": 0,
+      "resets": 0,
+      "truth_horizontal_rmse_m": 0.020290594865042047
+    },
+    "legacy_kf": {
+      "accepted_positions": 501,
+      "calibration_restarts": 0,
+      "mode": "running",
+      "output_rate_hz": 199.99999999999997,
+      "outputs": 10000,
+      "processing_seconds": 1.3274684799999932,
+      "rejected_positions": 0,
+      "resets": 0,
+      "truth_horizontal_rmse_m": 0.03967459438473037
+    }
+  },
+  "held_out_prediction": {
+    "1.0": {
+      "duration_seconds": 1.0,
+      "eskf_horizontal_rmse_m": 0.04374660116459267,
+      "legacy_kf_horizontal_rmse_m": 0.0923912912643308,
+      "reference": "synthetic_ground_truth",
+      "start_seconds": 50.0
+    },
+    "2.0": {
+      "duration_seconds": 2.0,
+      "eskf_horizontal_rmse_m": 0.056011554817293974,
+      "legacy_kf_horizontal_rmse_m": 0.22644342120505295,
+      "reference": "synthetic_ground_truth",
+      "start_seconds": 65.0
+    }
+  },
+  "limitations": "Static spread is repeatability. Held-out local-position RMSE is a prediction proxy, not surveyed absolute accuracy.",
+  "source": "synthetic_seed_20261022"
+}

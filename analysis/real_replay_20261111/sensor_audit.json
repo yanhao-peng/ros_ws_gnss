@@ -1,0 +1,358 @@
+{
+  "static": {
+    "sha256": "740f036df9798cf883058453ec11a5ddff9d0b3ef02ff9a580849a5ffb531b0f",
+    "bag_duration_s": 99.794802254,
+    "imu_timing": {
+      "count": 19961,
+      "first_s": -0.000389555,
+      "last_s": 99.794606676,
+      "average_hz": 200.01002809597472,
+      "nonincreasing": 0,
+      "max_gap_s": 0.010978301000008628,
+      "median_gap_s": 0.004999161499998905
+    },
+    "position_timing": {
+      "count": 998,
+      "first_s": 0.039609156,
+      "last_s": 99.734606366,
+      "average_hz": 10.000501809533077,
+      "nonincreasing": 0,
+      "max_gap_s": 0.10513020700000197,
+      "median_gap_s": 0.09999996700000047
+    },
+    "max_imu_receipt_minus_header_s": 0.008855016999987697,
+    "orientation_valid_fraction": 1.0,
+    "quaternion_norm_range": [
+      0.9999999999999998,
+      1.0000000000000002
+    ],
+    "imu_vs_pose_attitude": {
+      "compared_samples": 19953,
+      "median_angle_deg": 1.1927080073864127e-15,
+      "p95_angle_deg": 6.556881334414621e-15,
+      "fraction_angle_below_0p001_deg": 1.0,
+      "consecutive_quaternion_change_fraction": 0.05,
+      "observed_change_rate_hz": 10.000501404798735
+    },
+    "initial_online_status": {
+      "receipt_s": 0.00241738,
+      "status": {
+        "accepted_positions": 0,
+        "calibration_progress": 0.8330007632573445,
+        "calibration_restarts": 0,
+        "imu_messages": 4999,
+        "invalid_imu_messages": 0,
+        "last_rejection": null,
+        "mode": "calibrating",
+        "model": "inertial_eskf_15",
+        "numerical_faults": 0,
+        "outputs": 0,
+        "position_messages": 250,
+        "position_nis": null,
+        "rejected_positions": 0,
+        "resets": 0
+      }
+    },
+    "last_online_status": {
+      "receipt_s": 99.252798179,
+      "status": {
+        "accelerometer_bias_body_mps2": [
+          0.2330996151559712,
+          -0.01035660989923126,
+          0.03246780068968288
+        ],
+        "accepted_positions": 686,
+        "calibrated_accelerometer_bias_mps2": [
+          0.23380587463781924,
+          -0.009579090288661853,
+          0.03186444895219512
+        ],
+        "calibrated_gyro_bias_radps": [
+          -0.0014226924358547157,
+          -0.005984505164945008,
+          -0.0005204931689436835
+        ],
+        "calibration_progress": 1.0,
+        "calibration_restarts": 1,
+        "covariance_diagonal": [
+          0.00022313176968603266,
+          0.00022315915527998576,
+          0.00028815176574453755,
+          0.0007139785690583397,
+          0.0007141794349057802,
+          0.0005258965891046523,
+          0.011355036056645649,
+          0.008089425721512571,
+          0.44027777590282285,
+          0.009634096300315212,
+          0.009703957924330988,
+          0.00045860075964149666,
+          2.69604709600408e-06,
+          2.05737556818536e-06,
+          9.513393838502164e-05
+        ],
+        "gyro_bias_body_radps": [
+          -0.0014641609232319836,
+          -0.006019930471250695,
+          -0.000510973058419897
+        ],
+        "imu_messages": 25000,
+        "invalid_imu_messages": 0,
+        "last_rejection": null,
+        "mode": "running",
+        "model": "inertial_eskf_15",
+        "numerical_faults": 0,
+        "outputs": 13701,
+        "position_messages": 1250,
+        "position_nis": 0.019543981795621244,
+        "quaternion_norm": 1.0,
+        "rejected_positions": 0,
+        "resets": 0,
+        "velocity_world_mps": [
+          -0.0009268866793600136,
+          0.0026305573011240983,
+          0.0011673625352625508
+        ]
+      }
+    },
+    "static_rate_audit": {
+      "windows": [
+        {
+          "start_s": 0.0,
+          "end_s": 30.0,
+          "samples": 6000,
+          "gyro_mean_radps": [
+            -0.0014266666666666525,
+            -0.0059870000000001,
+            -0.0005223333333333282
+          ],
+          "gyro_std_radps": [
+            0.0018894136311390084,
+            0.004120517052118065,
+            0.002500108593518649
+          ],
+          "accel_norm_mean_mps2": 9.878348496226417
+        },
+        {
+          "start_s": 35.0,
+          "end_s": 55.0,
+          "samples": 4000,
+          "gyro_mean_radps": [
+            -0.0013874999999999751,
+            -0.0059270000000000295,
+            -0.0005147499999999963
+          ],
+          "gyro_std_radps": [
+            0.0019592864647270526,
+            0.0041552963338257224,
+            0.0026036469003678925
+          ],
+          "accel_norm_mean_mps2": 9.880356728385335
+        },
+        {
+          "start_s": 55.0,
+          "end_s": 75.0,
+          "samples": 4001,
+          "gyro_mean_radps": [
+            -0.0014753811547113008,
+            -0.005962509372656878,
+            -0.0005398650337415602
+          ],
+          "gyro_std_radps": [
+            0.001952039000874405,
+            0.004116563384848381,
+            0.0025459718933600797
+          ],
+          "accel_norm_mean_mps2": 9.879520319709377
+        },
+        {
+          "start_s": 75.0,
+          "end_s": 95.0,
+          "samples": 4000,
+          "gyro_mean_radps": [
+            -0.0014644999999999762,
+            -0.005988250000000056,
+            -0.0004929999999999952
+          ],
+          "gyro_std_radps": [
+            0.0018723290720486082,
+            0.004148061419613413,
+            0.0025531511207057705
+          ],
+          "accel_norm_mean_mps2": 9.879232138658816
+        }
+      ],
+      "last_minus_calibration_mean_radps": [
+        -3.7833333333323754e-05,
+        -1.2499999999561473e-06,
+        2.9333333333333034e-05
+      ],
+      "mean_change_norm_radps": 4.7889122518111604e-05,
+      "gyro_integrated_vs_upstream_final_deg": 3.4515467987297175,
+      "gyro_integrated_vs_upstream_rms_deg": 3.4484044531966087,
+      "interpretation": "Static measured-rate means are bias proxies; no independent attitude/bias truth. Integration disagreement is not attitude error truth."
+    }
+  },
+  "flight": {
+    "sha256": "40a0b7ae7b53e8356c1068093966f2ee5afe2699128757205e7b00c09dcd9cac",
+    "bag_duration_s": 48.393198464,
+    "imu_timing": {
+      "count": 9679,
+      "first_s": 0.000589438,
+      "last_s": 48.390592911,
+      "average_hz": 199.99998564579562,
+      "nonincreasing": 0,
+      "max_gap_s": 0.010065326000001207,
+      "median_gap_s": 0.004999743500000875
+    },
+    "position_timing": {
+      "count": 484,
+      "first_s": 0.045587968,
+      "last_s": 48.345647152,
+      "average_hz": 9.999987746598865,
+      "nonincreasing": 0,
+      "max_gap_s": 0.10500547300000007,
+      "median_gap_s": 0.09999988999999943
+    },
+    "max_imu_receipt_minus_header_s": 0.004538099999997769,
+    "orientation_valid_fraction": 1.0,
+    "quaternion_norm_range": [
+      0.9999999999999998,
+      1.0000000000000002
+    ],
+    "imu_vs_pose_attitude": {
+      "compared_samples": 9670,
+      "median_angle_deg": 9.628632071508534e-17,
+      "p95_angle_deg": 4.443659808738699e-16,
+      "fraction_angle_below_0p001_deg": 1.0,
+      "consecutive_quaternion_change_fraction": 0.050010332713370534,
+      "observed_change_rate_hz": 10.002065824815569
+    },
+    "initial_online_status": {
+      "receipt_s": 2.611e-05,
+      "status": {
+        "acceleration_model_density": 0.3,
+        "accelerometer_bias_body_mps2": [
+          0.2588195588681466,
+          -0.1118264344096306,
+          0.2335942744885818
+        ],
+        "accepted_positions": 8679,
+        "calibrated_accelerometer_bias_mps2": [
+          0.2588875547351684,
+          -0.10927650816457453,
+          0.037269520768520734
+        ],
+        "calibrated_gyro_bias_radps": [
+          0.0009626728878520246,
+          0.006918180303282799,
+          1.2997833694384298e-05
+        ],
+        "calibration_progress": 1.0,
+        "calibration_restarts": 1,
+        "covariance_diagonal": [
+          0.0006895912402803068,
+          0.0006896890324909132,
+          0.0010517350992482433,
+          0.02309919329286481,
+          0.02310551635626431,
+          0.025914673545905428,
+          0.00024225572422976647,
+          0.0003121538508471679,
+          1.344032409009354,
+          0.010290912696232198,
+          0.010292498854330664,
+          0.0007090775066116483,
+          7.542879838459092e-07,
+          8.1376244509984e-07,
+          4.56125053698404e-05
+        ],
+        "gyro_bias_body_radps": [
+          -0.0012532662242973269,
+          -0.00023832332105149507,
+          0.0015876079082394422
+        ],
+        "imu_messages": 189502,
+        "invalid_imu_messages": 0,
+        "last_rejection": "speed",
+        "mode": "running",
+        "model": "inertial_eskf_15",
+        "numerical_faults": 0,
+        "outputs": 180488,
+        "position_messages": 9475,
+        "position_nis": 0.005187523008879189,
+        "quaternion_norm": 1.0,
+        "rejected_positions": 348,
+        "resets": 3,
+        "velocity_world_mps": [
+          0.015605438890469258,
+          0.00881794356311483,
+          -0.0026615498432237894
+        ]
+      }
+    },
+    "last_online_status": {
+      "receipt_s": 47.888235349,
+      "status": {
+        "acceleration_model_density": 0.3,
+        "accelerometer_bias_body_mps2": [
+          0.2693488807254132,
+          -0.11194622980601059,
+          0.27213986662219186
+        ],
+        "accepted_positions": 9159,
+        "calibrated_accelerometer_bias_mps2": [
+          0.2588875547351684,
+          -0.10927650816457453,
+          0.037269520768520734
+        ],
+        "calibrated_gyro_bias_radps": [
+          0.0009626728878520246,
+          0.006918180303282799,
+          1.2997833694384298e-05
+        ],
+        "calibration_progress": 1.0,
+        "calibration_restarts": 1,
+        "covariance_diagonal": [
+          0.0006899798417888439,
+          0.0006908433878844878,
+          0.0010513084752887352,
+          0.023107594211664972,
+          0.0230983803247257,
+          0.025905617113308462,
+          0.00021943487247067734,
+          0.00021813484311504141,
+          0.020680461473281068,
+          0.01028780704951085,
+          0.010297784850414082,
+          0.0006573917497790271,
+          7.842469790148615e-07,
+          7.433100995352184e-07,
+          3.925357321185965e-06
+        ],
+        "gyro_bias_body_radps": [
+          -0.0025131549758209385,
+          -0.005452521453923925,
+          -0.00019055064446197524
+        ],
+        "imu_messages": 199102,
+        "invalid_imu_messages": 0,
+        "last_rejection": "speed",
+        "mode": "running",
+        "model": "inertial_eskf_15",
+        "numerical_faults": 0,
+        "outputs": 190088,
+        "position_messages": 9955,
+        "position_nis": 0.039519832057321666,
+        "quaternion_norm": 1.0,
+        "rejected_positions": 348,
+        "resets": 3,
+        "velocity_world_mps": [
+          -0.07646507742325158,
+          -0.007954075548301083,
+          -0.058592901443095764
+        ]
+      }
+    }
+  }
+}

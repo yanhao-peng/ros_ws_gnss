@@ -1,0 +1,32 @@
+<launch>
+  <!-- Indoor validation only: outputs are isolated and all flight services refuse. -->
+  <node pkg="gnss_filter" type="paper_legacy_filter.py"
+        name="paper_shadow_legacy_filter" output="screen">
+    <rosparam command="load" file="$(find gnss_filter)/config/imu_position_ekf.yaml" />
+    <param name="output_topic" value="/paper_shadow/legacy_odom" />
+    <param name="status_topic" value="/paper_shadow/legacy_status" />
+  </node>
+  <node pkg="gnss_filter" type="paper_position_control.py"
+        name="paper_shadow_A" output="screen">
+    <param name="feedback_mode" value="fcu" />
+    <param name="control_prefix" value="/paper_shadow/A" />
+    <param name="command_topic" value="/paper_shadow/A/computed_target" />
+    <param name="allow_flight_commands" value="false" type="bool" />
+  </node>
+  <node pkg="gnss_filter" type="paper_position_control.py"
+        name="paper_shadow_B" output="screen">
+    <param name="feedback_mode" value="legacy_kf" />
+    <param name="feedback_topic" value="/paper_shadow/legacy_odom" />
+    <param name="estimator_status_topic" value="/paper_shadow/legacy_status" />
+    <param name="control_prefix" value="/paper_shadow/B" />
+    <param name="command_topic" value="/paper_shadow/B/computed_target" />
+    <param name="allow_flight_commands" value="false" type="bool" />
+  </node>
+  <node pkg="gnss_filter" type="paper_position_control.py"
+        name="paper_shadow_C" output="screen">
+    <param name="feedback_mode" value="eskf" />
+    <param name="control_prefix" value="/paper_shadow/C" />
+    <param name="command_topic" value="/paper_shadow/C/computed_target" />
+    <param name="allow_flight_commands" value="false" type="bool" />
+  </node>
+</launch>

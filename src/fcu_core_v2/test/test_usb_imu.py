@@ -52,7 +52,7 @@ def main():
                    ROS_LOG_DIR=os.path.join(folder, 'logs'), ROS_HOME=os.path.join(folder, 'ros_home'))
         os.environ.update(env)
         with open('/tmp/fcu_usb_integration.log', 'w') as log:
-            proc = subprocess.Popen(['roslaunch', '--port', '11322', 'fcu_core', 'fcu_usb_imu.launch',
+            proc = subprocess.Popen(['roslaunch', '--port', '11322', 'fcu_core', 'fcu_pi_uart.launch',
                                      'serial_port:=' + port], env=env, stdout=log,
                                     stderr=subprocess.STDOUT, start_new_session=True)
             try:
@@ -201,6 +201,7 @@ def main():
                 # Parse outbound MAVLink v1/v2 frames and whitelist telemetry traffic.
                 ids = []
                 requests = []
+                telemetry_heartbeat_checked = False
                 while received:
                     if received[0] not in (0xfe, 0xfd):
                         del received[0]
@@ -213,9 +214,16 @@ def main():
                     if len(received) < length:
                         break
                     msgid = int.from_bytes(received[7:10], 'little') if v2 else received[5]
+                    sender_system = received[5] if v2 else received[3]
                     payload = bytes(received[hlen:hlen+received[1]])
                     ids.append(msgid)
                     assert msgid in (0, 4, 66, 76), 'non-telemetry transmission: ' + str(msgid)
+                    if msgid == 0:
+                        assert sender_system == 253, 'telemetry launch must avoid vendor force-autonomy sysid 254'
+                        assert len(payload) >= 9
+                        assert payload[4] == 18, 'telemetry launch must identify as onboard controller for GPIO IMU'
+                        assert payload[6] == 0, 'telemetry heartbeat must not advertise control mode flags'
+                        telemetry_heartbeat_checked = True
                     if msgid == 76:
                         payload = payload.ljust(33, b'\0')
                         assert struct.unpack_from('<H', payload, 28)[0] == 511
@@ -223,11 +231,12 @@ def main():
                         requests.append(struct.unpack_from('<ff', payload))
                     del received[:length]
                 assert 0 in ids
-                assert (26.0, 20000.0) in requests
-                assert (31.0, 20000.0) in requests
-                assert (105.0, 20000.0) in requests
-                assert requests.count((26.0, 20000.0)) >= 2, 'IMU requests must be sent again after reconnect'
-                print('PASS: startup wait, units, three attitude axes, quaternion normalization/sign continuity/yaw wrap, stale/invalid attitude, highres fallback, vendor Euler attitude and native priority, nonfinite rejection, reconnection, telemetry-only traffic')
+                assert telemetry_heartbeat_checked
+                assert (26.0, 5000.0) in requests
+                assert (31.0, 5000.0) in requests
+                assert (105.0, 5000.0) in requests
+                assert requests.count((26.0, 5000.0)) >= 2, 'IMU requests must be sent again after reconnect'
+                print('PASS: Pi UART launch, startup wait, units, three attitude axes, quaternion normalization/sign continuity/yaw wrap, stale/invalid attitude, highres fallback, vendor Euler attitude and native priority, nonfinite rejection, reconnection, safe onboard telemetry identity, telemetry-only traffic')
             finally:
                 if master_fd is not None:
                     os.close(master_fd)

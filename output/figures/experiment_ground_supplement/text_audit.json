@@ -1,0 +1,10 @@
+{
+  "pdf": "output\\figures\\experiment_ground_supplement\\ground_measurements.pdf",
+  "auditable": true,
+  "minimum_required_pt": 5.0,
+  "minimum_found_pt": 8.0,
+  "text_run_count": 39,
+  "below_minimum_count": 0,
+  "below_minimum": [],
+  "warnings": []
+}
